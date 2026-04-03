@@ -32,7 +32,7 @@ jobs:
         uses: Azure/setup-azd@v2
       - name: Install SWA CLI
         run: npm install -g @azure/static-web-apps-cli
-      - name: Log in with Azure (Federated Credentials / OIDC)
+      - name: Log in with Azure 
         run: |
           azd auth login \
             --client-id "$AZURE_CLIENT_ID" \
