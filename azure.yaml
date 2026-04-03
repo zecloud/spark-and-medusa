@@ -1,0 +1,50 @@
+name: la-bonne-pioche
+metadata:
+  template: azd-init
+
+services:
+  # Backend Medusa → Azure Container Apps
+  medusa-server:
+    project: ./backend
+    host: containerapp
+    language: js
+    docker:
+      path: ./Dockerfile
+      context: .
+
+  # Worker Medusa (même image, mode worker)
+  medusa-worker:
+    project: ./backend
+    host: containerapp
+    language: js
+    docker:
+      path: ./Dockerfile
+      context: .
+
+  # Frontend Spark → Azure Static Web Apps
+  # SWA is deployed to westeurope (francecentral not supported for SWA Free tier)
+  frontend:
+    project: .
+    host: staticwebapp
+    language: js
+    dist: dist
+
+hooks:
+  postprovision:
+    windows:
+      shell: pwsh
+      run: |
+        Write-Host ""
+        Write-Host "Infrastructure deployee !"
+        Write-Host "Medusa backend: $(azd env get-value MEDUSA_SERVER_URL)"
+        Write-Host "Frontend: $(azd env get-value FRONTEND_URL)"
+        Write-Host ""
+        Write-Host "Etapes suivantes:"
+        Write-Host "1. Lance le seed: cd backend && npm run seed"
+    posix:
+      shell: sh
+      run: |
+        echo "Infrastructure deployee !"
+        echo "Medusa: $(azd env get-value MEDUSA_SERVER_URL)"
+        echo "Frontend: $(azd env get-value FRONTEND_URL)"
+        echo "Etape suivante: cd backend && npm run seed"

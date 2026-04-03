@@ -1,57 +1,39 @@
-import { Plus, Minus, ShoppingCart as CartIcon } from '@phosphor-icons/react'
+import { Plus, Minus, ShoppingCart as CartIcon, Spinner } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { useState } from 'react'
 import { toast } from 'sonner'
-import type { PicnicKit, CartItem } from '@/lib/types'
+import { useProducts, formatPrice, getProductPrice } from '@/hooks/useProducts'
+import { useCart } from '@/hooks/useCart'
 
 interface ShopPageProps {
-  kits: PicnicKit[]
-  cart: CartItem[]
-  onUpdateCart: (cart: CartItem[]) => void
+  onNavigate: (page: string) => void
 }
 
-export function ShopPage({ kits, cart, onUpdateCart }: ShopPageProps) {
-  const [showCart, setShowCart] = useState(false)
+export function ShopPage({ onNavigate }: ShopPageProps) {
+  const { data: products, isLoading: productsLoading } = useProducts()
+  const { cart, isLoading: cartLoading, itemCount, addItem, updateItem, getItemQuantity, getLineItem } = useCart()
 
-  const getCartItemQuantity = (kitId: string) => {
-    return cart.find(item => item.kitId === kitId)?.quantity || 0
-  }
-
-  const updateQuantity = (kitId: string, change: number) => {
-    const currentQuantity = getCartItemQuantity(kitId)
-    const newQuantity = currentQuantity + change
-
-    if (newQuantity <= 0) {
-      onUpdateCart(cart.filter(item => item.kitId !== kitId))
-      toast.success('Produit retiré du panier')
-    } else {
-      const existingItem = cart.find(item => item.kitId === kitId)
-      if (existingItem) {
-        onUpdateCart(cart.map(item =>
-          item.kitId === kitId ? { ...item, quantity: newQuantity } : item
-        ))
-      } else {
-        onUpdateCart([...cart, { kitId, quantity: newQuantity }])
-        toast.success('Produit ajouté au panier')
-      }
+  const handleAdd = async (variantId: string) => {
+    try {
+      await addItem(variantId, 1)
+      toast.success('Produit ajouté au panier 🛒')
+    } catch {
+      toast.error('Erreur lors de l\'ajout au panier')
     }
   }
 
-  const getTotal = () => {
-    return cart.reduce((total, item) => {
-      const kit = kits.find(k => k.id === item.kitId)
-      return total + (kit?.price || 0) * item.quantity
-    }, 0)
-  }
+  const handleUpdate = async (variantId: string, change: number) => {
+    const lineItem = getLineItem(variantId)
+    if (!lineItem) return
 
-  const handleCheckout = () => {
-    toast.success('Commande validée! Sylvain vous contactera bientôt.')
-    onUpdateCart([])
-    setShowCart(false)
+    const newQty = lineItem.quantity + change
+    try {
+      await updateItem(lineItem.id, newQty)
+      if (newQty <= 0) toast.success('Produit retiré du panier')
+    } catch {
+      toast.error('Erreur lors de la mise à jour du panier')
+    }
   }
 
   return (
@@ -66,44 +48,68 @@ export function ShopPage({ kits, cart, onUpdateCart }: ShopPageProps) {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-          {kits.map((kit) => {
-            const quantity = getCartItemQuantity(kit.id)
-            return (
-              <Card key={kit.id} className="overflow-hidden hover:shadow-lg transition-shadow duration-300">
-                <div className="h-48 bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-                  <CartIcon size={64} weight="duotone" className="text-primary" />
-                </div>
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <CardTitle className="text-2xl">{kit.name}</CardTitle>
-                    {!kit.inStock && <Badge variant="secondary">Épuisé</Badge>}
+        {productsLoading ? (
+          <div className="flex justify-center items-center py-24">
+            <Spinner size={48} className="animate-spin text-primary" />
+          </div>
+        ) : !products?.length ? (
+          <div className="text-center py-24 text-muted-foreground">
+            <CartIcon size={64} weight="duotone" className="mx-auto mb-4 opacity-40" />
+            <p className="text-lg">Les kits seront disponibles très bientôt !</p>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+            {products.map((product) => {
+              const variant = product.variants?.[0]
+              if (!variant) return null
+              const quantity = getItemQuantity(variant.id)
+              const price = getProductPrice(product)
+              const items: string[] = (product.metadata?.items as string[]) ?? []
+
+              return (
+                <Card key={product.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+                  <div className="h-48 bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
+                    {product.thumbnail ? (
+                      <img src={product.thumbnail} alt={product.title} className="h-full w-full object-cover" />
+                    ) : (
+                      <CartIcon size={64} weight="duotone" className="text-primary" />
+                    )}
                   </div>
-                  <CardDescription>{kit.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    <p className="font-semibold text-sm text-muted-foreground">Contenu :</p>
-                    <ul className="text-sm space-y-1">
-                      {kit.items.map((item, idx) => (
-                        <li key={idx} className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </CardContent>
-                <CardFooter className="flex justify-between items-center">
-                  <span className="text-2xl font-bold text-primary">{kit.price}€</span>
-                  {kit.inStock && (
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <CardTitle className="text-2xl">{product.title}</CardTitle>
+                      {!variant.manage_inventory || (variant.inventory_quantity ?? 0) > 0
+                        ? null
+                        : <Badge variant="secondary">Épuisé</Badge>
+                      }
+                    </div>
+                    <CardDescription>{product.description}</CardDescription>
+                  </CardHeader>
+                  {items.length > 0 && (
+                    <CardContent>
+                      <div className="space-y-2">
+                        <p className="font-semibold text-sm text-muted-foreground">Contenu :</p>
+                        <ul className="text-sm space-y-1">
+                          {items.map((item, idx) => (
+                            <li key={idx} className="flex items-center gap-2">
+                              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </CardContent>
+                  )}
+                  <CardFooter className="flex justify-between items-center">
+                    <span className="text-2xl font-bold text-primary">{formatPrice(price)}</span>
                     <div className="flex items-center gap-2">
                       {quantity > 0 && (
                         <>
                           <Button
                             size="icon"
                             variant="outline"
-                            onClick={() => updateQuantity(kit.id, -1)}
+                            disabled={cartLoading}
+                            onClick={() => handleUpdate(variant.id, -1)}
                           >
                             <Minus size={16} />
                           </Button>
@@ -112,71 +118,31 @@ export function ShopPage({ kits, cart, onUpdateCart }: ShopPageProps) {
                       )}
                       <Button
                         size="icon"
-                        onClick={() => updateQuantity(kit.id, 1)}
+                        disabled={cartLoading || (variant.manage_inventory && (variant.inventory_quantity ?? 0) <= 0)}
+                        onClick={() => handleAdd(variant.id)}
                       >
                         <Plus size={16} />
                       </Button>
                     </div>
-                  )}
-                </CardFooter>
-              </Card>
-            )
-          })}
-        </div>
+                  </CardFooter>
+                </Card>
+              )
+            })}
+          </div>
+        )}
 
-        {cart.length > 0 && (
+        {itemCount > 0 && (
           <div className="fixed bottom-8 right-8 z-40">
             <Button
               size="lg"
               className="shadow-lg"
-              onClick={() => setShowCart(true)}
+              onClick={() => onNavigate('checkout')}
             >
               <CartIcon size={24} weight="duotone" className="mr-2" />
-              Voir le panier ({cart.reduce((sum, item) => sum + item.quantity, 0)})
+              Commander ({itemCount}) — {formatPrice(cart?.total ?? 0)}
             </Button>
           </div>
         )}
-
-        <Dialog open={showCart} onOpenChange={setShowCart}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle className="text-2xl">Votre panier</DialogTitle>
-              <DialogDescription>
-                Vérifiez votre commande avant de valider
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              {cart.map((item) => {
-                const kit = kits.find(k => k.id === item.kitId)
-                if (!kit) return null
-                return (
-                  <div key={item.kitId} className="flex justify-between items-center">
-                    <div>
-                      <p className="font-semibold">{kit.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {kit.price}€ × {item.quantity}
-                      </p>
-                    </div>
-                    <p className="font-bold">{kit.price * item.quantity}€</p>
-                  </div>
-                )
-              })}
-              <Separator />
-              <div className="flex justify-between items-center text-lg font-bold">
-                <span>Total</span>
-                <span className="text-primary">{getTotal()}€</span>
-              </div>
-            </div>
-            <DialogFooter className="flex-col gap-2 sm:flex-row">
-              <Button variant="outline" onClick={() => setShowCart(false)} className="w-full sm:w-auto">
-                Continuer mes achats
-              </Button>
-              <Button onClick={handleCheckout} className="w-full sm:w-auto">
-                Valider la commande
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
       </div>
     </div>
   )

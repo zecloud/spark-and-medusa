@@ -1,24 +1,27 @@
 import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Toaster } from 'sonner'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AgeVerification } from '@/components/AgeVerification'
 import { Navigation } from '@/components/Navigation'
 import { HomePage } from '@/components/pages/HomePage'
 import { ShopPage } from '@/components/pages/ShopPage'
 import { EventsPage } from '@/components/pages/EventsPage'
 import { ContactPage } from '@/components/pages/ContactPage'
-import type { PicnicKit, CartItem, Event, Testimonial, ContactFormData } from '@/lib/types'
+import { CheckoutPage } from '@/components/pages/CheckoutPage'
+import { useCart } from '@/hooks/useCart'
+import type { Event, Testimonial, ContactFormData } from '@/lib/types'
 
-function App() {
+const queryClient = new QueryClient()
+
+function AppContent() {
   const [isAgeVerified, setIsAgeVerified] = useKV<string>('age-verified', 'false')
   const [currentPage, setCurrentPage] = useState('home')
-  const [cart, setCart] = useKV<CartItem[]>('cart', [])
-  const [kits] = useKV<PicnicKit[]>('kits', [])
   const [events] = useKV<Event[]>('events', [])
   const [testimonials, setTestimonials] = useKV<Testimonial[]>('testimonials', [])
   const [contacts, setContacts] = useKV<ContactFormData[]>('contacts', [])
 
-  const cartItemCount = (cart || []).reduce((sum, item) => sum + item.quantity, 0)
+  const { itemCount } = useCart()
 
   const handleAddTestimonial = (testimonial: Omit<Testimonial, 'id' | 'date'>) => {
     const newTestimonial: Testimonial = {
@@ -43,23 +46,18 @@ function App() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Navigation 
-        currentPage={currentPage} 
+      <Navigation
+        currentPage={currentPage}
         onPageChange={setCurrentPage}
-        cartCount={cartItemCount}
+        cartCount={itemCount}
       />
-      
+
       {currentPage === 'home' && <HomePage onNavigate={setCurrentPage} />}
-      {currentPage === 'shop' && (
-        <ShopPage 
-          kits={kits || []} 
-          cart={cart || []} 
-          onUpdateCart={setCart} 
-        />
-      )}
+      {currentPage === 'shop' && <ShopPage onNavigate={setCurrentPage} />}
+      {currentPage === 'checkout' && <CheckoutPage onNavigate={setCurrentPage} />}
       {currentPage === 'events' && (
-        <EventsPage 
-          events={events || []} 
+        <EventsPage
+          events={events || []}
           testimonials={testimonials || []}
           onAddTestimonial={handleAddTestimonial}
         />
@@ -79,6 +77,14 @@ function App() {
 
       <Toaster position="bottom-right" richColors />
     </div>
+  )
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AppContent />
+    </QueryClientProvider>
   )
 }
 
