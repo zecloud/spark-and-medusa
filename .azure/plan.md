@@ -1,0 +1,225 @@
+# Azure Deployment Plan
+
+> **Status:** Ready for Validation
+
+Generated: 2026-04-03
+
+---
+
+## 1. Project Overview
+
+**Goal:** Déployer "La Bonne Pioche" en deux services Azure :
+- **Medusa backend** (API e-commerce) → Azure Container Apps
+- **Frontend Spark** (Vite + React SPA) → Azure Static Web Apps
+
+**Path:** Add Components to Existing App (frontend existant + nouveau backend Medusa)
+
+---
+
+## 2. Requirements
+
+| Attribute | Value |
+|-----------|-------|
+| Classification | Development / POC |
+| Scale | Small |
+| Budget | Cost-Optimized |
+| **Subscription** | MSDN Azure |
+| **Location** | France Central |
+
+---
+
+## 3. Components Detected
+
+| Component | Type | Technology | Path |
+|-----------|------|------------|------|
+| frontend | SPA (Static Web App) | Vite + React 19 + TypeScript | `.` (root) |
+| medusa-backend | API backend | Node.js 20 + Medusa v2 | `./backend/` |
+
+---
+
+## 4. Recipe Selection
+
+**Selected:** AZD (Bicep)
+
+**Rationale:**
+- Projet Azure-only, pas de multi-cloud
+- Pas d'infrastructure existante
+- AZD simplifie le déploiement avec `azd up`
+- Bicep est natif Azure, plus simple pour ACA + SWA
+
+---
+
+## 5. Architecture
+
+**Stack:** Containers (backend) + Static (frontend)
+
+### Service Mapping
+
+| Component | Azure Service | SKU |
+|-----------|---------------|-----|
+| medusa-backend (server) | Azure Container Apps | 0.5 vCPU / 1Gi RAM, min 1 replica |
+| medusa-backend (worker) | Azure Container Apps | 0.25 vCPU / 0.5Gi RAM, min 0 replica |
+| PostgreSQL | Azure Database for PostgreSQL Flexible Server | Burstable B2ms (2 vCore, 4GB) |
+| Redis | Azure Cache for Redis | C0 Basic (250MB) |
+| frontend | Azure Static Web Apps | Free tier |
+| Images | Azure Container Registry | Basic |
+| Secrets | Azure Key Vault | Standard |
+
+### Supporting Services
+
+| Service | Purpose |
+|---------|---------|
+| Container Apps Environment | Hébergement des containers Medusa |
+| Log Analytics Workspace | Centralized logging |
+| Application Insights | Monitoring & APM |
+| Managed Identity | Pull images from ACR sans mot de passe |
+
+### Architecture Diagram
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  Azure (France Central)                                  │
+│                                                          │
+│  ┌─────────────────┐    ┌──────────────────────────┐   │
+│  │ Static Web App  │    │ Container Apps Env        │   │
+│  │ (frontend SPA)  │    │  ┌─────────────────────┐ │   │
+│  │                 │───▶│  │ medusa-server (ACA)  │ │   │
+│  │  Vite + React   │    │  │  port 9000           │ │   │
+│  └─────────────────┘    │  └──────────────┬──────┘ │   │
+│                          │                 │         │   │
+│  ┌─────────────────┐    │  ┌─────────────▼──────┐ │   │
+│  │ Container Reg.  │    │  │ medusa-worker (ACA) │ │   │
+│  │    (ACR Basic)  │───▶│  │  background tasks   │ │   │
+│  └─────────────────┘    │  └─────────────────────┘ │   │
+│                          └──────────┬───────────────┘   │
+│  ┌─────────────────┐               │                    │
+│  │ Key Vault       │               ▼                    │
+│  │  secrets        │    ┌──────────────────────────┐   │
+│  └─────────────────┘    │ PostgreSQL Flexible Server│   │
+│                          │ + Redis Cache (C0)        │   │
+│  ┌─────────────────┐    └──────────────────────────┘   │
+│  │ Log Analytics   │                                    │
+│  │ + App Insights  │                                    │
+│  └─────────────────┘                                    │
+└─────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 6. Provisioning Limit Checklist
+
+### Phase 1: Resource Inventory
+
+| Resource Type | Number to Deploy |
+|---------------|-----------------|
+| Microsoft.Resources/resourceGroups | 1 |
+| Microsoft.App/managedEnvironments | 1 |
+| Microsoft.App/containerApps | 2 (server + worker) |
+| Microsoft.ContainerRegistry/registries | 1 (Basic) |
+| Microsoft.DBforPostgreSQL/flexibleServers | 1 (Burstable B2ms) |
+| Microsoft.Cache/Redis | 1 (C0 Basic) |
+| Microsoft.OperationalInsights/workspaces | 1 |
+| Microsoft.Insights/components | 1 |
+| Microsoft.KeyVault/vaults | 1 |
+| Microsoft.Web/staticSites | 1 (Free tier) |
+| Microsoft.ManagedIdentity/userAssignedIdentities | 1 |
+
+### Phase 2: Quota Validation
+
+> Azure CLI non disponible dans cet environnement. Limites issues de la documentation officielle Azure.
+
+| Resource Type | To Deploy | Estimated Current | Total | Limit | Notes |
+|---------------|-----------|-------------------|-------|-------|-------|
+| Microsoft.Resources/resourceGroups | 1 | ~0 | 1 | 980/sub | ✅ OK — Official docs |
+| Microsoft.App/managedEnvironments | 1 | ~0 | 1 | 50/sub | ✅ OK — Official docs |
+| Microsoft.App/containerApps | 2 | ~0 | 2 | 100/env | ✅ OK — Official docs |
+| Microsoft.ContainerRegistry/registries | 1 | ~0 | 1 | 100/sub | ✅ OK — Official docs |
+| Microsoft.DBforPostgreSQL/flexibleServers | 1 | ~0 | 1 | 20/sub | ✅ OK — Official docs |
+| Microsoft.Cache/Redis | 1 | ~0 | 1 | 50/sub | ✅ OK — Official docs |
+| Microsoft.OperationalInsights/workspaces | 1 | ~0 | 1 | 100/sub | ✅ OK — Official docs |
+| Microsoft.KeyVault/vaults | 1 | ~0 | 1 | 250/sub | ✅ OK — Official docs |
+| Microsoft.Web/staticSites | 1 | ~0 | 1 | 10 (Free) | ✅ OK — Official docs |
+
+**Status:** ✅ Tous les resources dans les limites standard MSDN
+
+> ⚠️ Note: Limites récupérées depuis la documentation officielle Azure (fallback car az CLI non disponible).
+> Vérification recommandée avec `az quota` après installation Azure CLI.
+
+---
+
+## 7. Execution Checklist
+
+### Phase 1: Planning ✅
+- [x] Analyze workspace
+- [x] Gather requirements
+- [x] Confirm subscription: MSDN Azure
+- [x] Confirm location: France Central
+- [x] Prepare resource inventory
+- [x] Validate quotas (via official docs)
+- [x] Scan codebase
+- [x] Select recipe: AZD (Bicep)
+- [x] Plan architecture
+- [ ] **User approved this plan**
+
+### Phase 2: Execution (après approbation)
+- [ ] Créer `backend/` — projet Medusa avec package.json + medusa-config.ts
+- [ ] Créer `backend/Dockerfile` — image production Node.js 20
+- [ ] Créer `backend/.dockerignore`
+- [ ] Créer `backend/scripts/seed.ts` — seed produits (kits pique-nique)
+- [ ] Créer `infra/main.bicep` — subscription scope
+- [ ] Créer `infra/modules/resources.bicep` — tous les resources Azure
+- [ ] Créer `infra/main.parameters.json`
+- [ ] Créer `azure.yaml` — AZD config (medusa-server + frontend)
+- [ ] Créer `.env.example` — variables d'environnement frontend
+- [ ] Installer `@medusajs/js-sdk` dans le frontend
+- [ ] Créer `src/lib/medusa.ts` — SDK client
+- [ ] Créer `src/hooks/useProducts.ts`
+- [ ] Créer `src/hooks/useCart.ts`
+- [ ] Créer `src/hooks/useRegions.ts`
+- [ ] Créer `src/components/pages/CheckoutPage.tsx`
+- [ ] Modifier `src/App.tsx` — routing checkout + hooks Medusa
+- [ ] Modifier `src/components/pages/ShopPage.tsx` — produits + panier Medusa
+- [ ] Modifier `src/components/Navigation.tsx` — page checkout
+- [ ] ⛔ Mettre à jour statut plan → "Ready for Validation"
+
+### Phase 3: Validation
+- [ ] Invoquer azure-validate skill
+
+### Phase 4: Déploiement
+- [ ] `azd up` via azure-deploy skill
+
+---
+
+## 8. Files to Generate
+
+| File | Purpose | Status |
+|------|---------|--------|
+| `.azure/plan.md` | Ce plan | ✅ |
+| `azure.yaml` | AZD configuration (2 services) | ⏳ |
+| `infra/main.bicep` | Infrastructure (subscription scope) | ⏳ |
+| `infra/main.parameters.json` | Paramètres Bicep | ⏳ |
+| `infra/modules/resources.bicep` | Toutes les ressources Azure | ⏳ |
+| `backend/package.json` | Medusa deps + scripts | ⏳ |
+| `backend/medusa-config.ts` | Configuration Medusa (CORS, DB, Redis) | ⏳ |
+| `backend/Dockerfile` | Image Docker production | ⏳ |
+| `backend/.dockerignore` | Exclusions Docker | ⏳ |
+| `backend/scripts/seed.ts` | Seed kits pique-nique | ⏳ |
+| `.env.example` | Variables frontend | ⏳ |
+| `src/lib/medusa.ts` | SDK client | ⏳ |
+| `src/hooks/useProducts.ts` | Hook produits Medusa | ⏳ |
+| `src/hooks/useCart.ts` | Hook panier Medusa | ⏳ |
+| `src/hooks/useRegions.ts` | Hook régions | ⏳ |
+| `src/components/pages/CheckoutPage.tsx` | Page checkout | ⏳ |
+| `src/App.tsx` (modified) | Router + hooks Medusa | ⏳ |
+| `src/components/pages/ShopPage.tsx` (modified) | Produits + panier Medusa | ⏳ |
+| `src/components/Navigation.tsx` (modified) | Support checkout | ⏳ |
+
+---
+
+## 9. Next Steps
+
+> Current: Planning → Awaiting user approval
+
+1. Approbation du plan par l'utilisateur
+2. Génération de tous les fichiers (backend, infra, frontend)
+3. `azd up` → déploiement complet

@@ -1,0 +1,41 @@
+name: la-bonne-pioche
+metadata:
+  template: azd-init
+
+services:
+  # Backend Medusa → Azure Container Apps
+  medusa-server:
+    project: ./backend
+    host: containerapp
+    docker:
+      path: ./backend/Dockerfile
+      context: ./backend
+
+  # Worker Medusa (même image, mode worker)
+  medusa-worker:
+    project: ./backend
+    host: containerapp
+    docker:
+      path: ./backend/Dockerfile
+      context: ./backend
+
+  # Frontend Spark → Azure Static Web Apps
+  frontend:
+    project: .
+    host: staticwebapp
+    language: js
+    dist: dist
+
+hooks:
+  # Après provisioning, afficher les URLs
+  postprovision:
+    shell: sh
+    run: |
+      echo ""
+      echo "✅ Infrastructure déployée !"
+      echo "🚀 Medusa backend: $(azd env get-value MEDUSA_SERVER_URL)"
+      echo "🌐 Frontend: $(azd env get-value FRONTEND_URL)"
+      echo ""
+      echo "📌 Étapes suivantes:"
+      echo "1. Mets à jour STORE_CORS dans les secrets ACA avec l'URL du frontend"
+      echo "2. Lance le seed: cd backend && npm run seed"
