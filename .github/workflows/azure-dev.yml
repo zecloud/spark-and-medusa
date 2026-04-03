@@ -57,7 +57,7 @@ jobs:
             Microsoft.OperationalInsights \
             Microsoft.Insights \
             Microsoft.ManagedIdentity; do
-            az provider register --namespace "$provider" --wait || true
+            az provider register --namespace "$provider" --wait
           done
 
           # Explicitly wait for PostgreSQL provider to be fully registered
