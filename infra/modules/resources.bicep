@@ -38,7 +38,7 @@ resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
 
 // ── Container Registry ───────────────────────────────────────────────────────
 resource acr 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
-  name: replace('cr${environmentName}${resourceSuffix}', '-', '')
+  name: take(replace('cr${environmentName}${resourceSuffix}', '-', ''), 50)
   location: location
   tags: tags
   sku: { name: 'Basic' }
@@ -134,7 +134,7 @@ resource postgresFirewall 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRul
 }
 
 // ── Redis Cache ──────────────────────────────────────────────────────────────
-resource redis 'Microsoft.Cache/Redis@2024-03-01' = {
+resource redis 'Microsoft.Cache/Redis@2023-08-01' = {
   name: 'redis-${resourceSuffix}'
   location: location
   tags: tags
@@ -307,9 +307,10 @@ resource medusaWorker 'Microsoft.App/containerApps@2024-03-01' = {
 }
 
 // ── Static Web App (Frontend Spark) ─────────────────────────────────────────
+// Note: SWA Free tier requires westeurope (francecentral not supported)
 resource staticWebApp 'Microsoft.Web/staticSites@2023-01-01' = {
   name: 'swa-${resourceSuffix}'
-  location: location
+  location: 'westeurope'
   tags: union(tags, { 'azd-service-name': 'frontend' })
   sku: {
     name: 'Free'
@@ -320,6 +321,7 @@ resource staticWebApp 'Microsoft.Web/staticSites@2023-01-01' = {
 
 // ── Outputs ──────────────────────────────────────────────────────────────────
 output containerRegistryEndpoint string = acr.properties.loginServer
+output containerRegistryName string = acr.name
 output keyVaultName string = keyVault.name
 output medusaServerUrl string = 'https://${medusaServer.properties.configuration.ingress.fqdn}'
 output frontendUrl string = 'https://${staticWebApp.properties.defaultHostname}'

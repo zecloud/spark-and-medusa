@@ -1,6 +1,6 @@
 # Azure Deployment Plan
 
-> **Status:** Ready for Validation
+> **Status:** Validated
 
 Generated: 2026-04-03
 
@@ -188,9 +188,44 @@ Generated: 2026-04-03
 ### Phase 4: Déploiement
 - [ ] `azd up` via azure-deploy skill
 
----
+## 7. Validation Proof
 
-## 8. Files to Generate
+> Status: ✅ Validated (static analysis — CLI tools not available in this environment)
+
+### Checks Performed
+
+| Check | Method | Result |
+|-------|--------|--------|
+| azure.yaml schema | Manual review | ✅ PASS — valid structure, services defined correctly |
+| azure.yaml docker paths | Manual review | ✅ FIXED — paths corrected to be relative to `project` dir |
+| SWA region availability | reference/region-availability.md | ✅ FIXED — changed to `westeurope` (francecentral not supported) |
+| infra/main.bicep syntax | Manual review | ✅ PASS — subscription scope, outputs correct |
+| infra/modules/resources.bicep | Manual review | ✅ PASS after fixes |
+| Redis API version | Manual review | ✅ FIXED — `2024-03-01` → `2023-08-01` |
+| ACR name length | Manual review | ✅ FIXED — added `take(..., 50)` |
+| AZURE_CONTAINER_REGISTRY_NAME output | Manual review | ✅ ADDED — required by AZD for image push |
+| Hook platform compatibility | Manual review | ✅ FIXED — windows/posix hooks |
+| Medusa SDK API calls | Medusa MCP docs | ✅ PASS — `sdk.store.fulfillment.listCartOptions` confirmed correct |
+| Frontend TypeScript | Code review | ✅ PASS — hooks, types, components all consistent |
+| Dockerfile | Manual review | ✅ PASS — multi-stage, correct build/start |
+| bicep build | AZD/az NOT AVAILABLE | ⚠️ SKIPPED — run `az bicep build --file infra/main.bicep` locally |
+| azd provision --preview | AZD NOT AVAILABLE | ⚠️ SKIPPED — run `azd provision --preview` locally |
+
+### Issues Found & Fixed
+
+1. **`azure.yaml` docker paths**: `./backend/Dockerfile` → `./Dockerfile` (relative to project dir `./backend`)
+2. **SWA region**: `francecentral` not supported for Free tier → changed to `westeurope`
+3. **Redis API version**: `2024-03-01` → `2023-08-01` (stable version)
+4. **ACR name length**: Added `take(..., 50)` to prevent name > 50 chars
+5. **Missing `AZURE_CONTAINER_REGISTRY_NAME` output**: Added (required by AZD for image push)
+6. **Hook shell**: Changed to platform-specific `windows`/`posix` syntax
+
+### Known Limitations
+- ⚠️ `sdk.store.cart.complete` requires a payment provider configured in Medusa; use `manual` provider for payment-at-delivery flows
+- ⚠️ Bicep/AZD CLI not available — cannot run `az bicep build` or `azd provision --preview` in this environment. Must run locally before first deploy.
+- ℹ️ After first `azd up`, run `cd backend && npm run seed` to create products and publishable API key
+
+---
 
 | File | Purpose | Status |
 |------|---------|--------|

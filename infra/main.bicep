@@ -37,6 +37,7 @@ module resources './modules/resources.bicep' = {
 // Outputs: noms UPPERCASE → variables AZD env
 output AZURE_RESOURCE_GROUP string = rg.name
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = resources.outputs.containerRegistryEndpoint
+output AZURE_CONTAINER_REGISTRY_NAME string = resources.outputs.containerRegistryName
 output AZURE_KEY_VAULT_NAME string = resources.outputs.keyVaultName
 output MEDUSA_SERVER_URL string = resources.outputs.medusaServerUrl
 output FRONTEND_URL string = resources.outputs.frontendUrl
