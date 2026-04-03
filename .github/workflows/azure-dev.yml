@@ -16,6 +16,7 @@ jobs:
       AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME }}
       AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+      AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,6 +27,8 @@ jobs:
           cache: 'npm'
       - name: Install frontend dependencies
         run: npm ci
+      - name: Build frontend
+        run: npm run build
       - name: Install AZD
         uses: Azure/setup-azd@v2
       - name: Install SWA CLI
