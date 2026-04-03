@@ -103,7 +103,7 @@ resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2023-12-01' = {
   location: location
   tags: tags
   sku: {
-    name: 'Standard_B2ms'
+    name: 'Standard_B1ms'
     tier: 'Burstable'
   }
   properties: {
