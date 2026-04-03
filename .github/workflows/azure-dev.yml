@@ -71,6 +71,11 @@ jobs:
             fi
             sleep 15
           done
+
+          if [ "$STATE" != "Registered" ]; then
+            echo "Error: Microsoft.DBforPostgreSQL provider registration timed out. Final state: $STATE"
+            exit 1
+          fi
       - name: Provision Infrastructure
         run: azd provision --no-prompt
         env:
