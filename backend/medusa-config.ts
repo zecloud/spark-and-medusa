@@ -1,12 +1,6 @@
-import { defineConfig, loadEnv } from "@medusajs/utils"
+import { defineConfig, loadEnv } from "@medusajs/framework/utils"
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
-
-const isProd = process.env.NODE_ENV === "production"
-
-if (isProd && (!process.env.JWT_SECRET || !process.env.COOKIE_SECRET)) {
-  throw new Error("JWT_SECRET and COOKIE_SECRET must be set in production")
-}
 
 module.exports = defineConfig({
   projectConfig: {
@@ -17,12 +11,12 @@ module.exports = defineConfig({
       storeCors: process.env.STORE_CORS || "http://localhost:5173",
       adminCors: process.env.ADMIN_CORS || "http://localhost:9000",
       authCors: process.env.AUTH_CORS || "http://localhost:5173,http://localhost:9000",
-      jwtSecret: process.env.JWT_SECRET || "supersecret-change-me-in-dev-only",
-      cookieSecret: process.env.COOKIE_SECRET || "supersecret-change-me-in-dev-only",
+      jwtSecret: process.env.JWT_SECRET || "supersecret",
+      cookieSecret: process.env.COOKIE_SECRET || "supersecret",
     },
   },
   admin: {
     disable: process.env.DISABLE_MEDUSA_ADMIN === "true",
-    backendUrl: process.env.MEDUSA_BACKEND_URL,
+    backendUrl: process.env.MEDUSA_BACKEND_URL || "http://localhost:9000",
   },
 })
