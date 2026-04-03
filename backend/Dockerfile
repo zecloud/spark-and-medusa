@@ -4,7 +4,7 @@ FROM node:20-slim AS builder
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+RUN npm install
 
 COPY . .
 RUN npm run build
@@ -14,12 +14,12 @@ FROM node:20-slim
 
 WORKDIR /app
 
-# Copy built output and manifests required for npm ci
+# Copy built output for runtime and package manifests for npm install
 COPY --from=builder /app/.medusa/server .
 COPY --from=builder /app/package*.json ./
 
 # Install production dependencies only
-RUN npm ci --omit=dev
+RUN npm install --omit=dev
 
 # Healthcheck
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
