@@ -74,7 +74,7 @@ jobs:
           )
 
           for provider in "${providers[@]}"; do
-            az provider register --namespace "$provider" &
+            az provider register --namespace "$provider" --wait &
           done
           wait
 
