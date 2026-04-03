@@ -4,8 +4,13 @@
  */
 
 const MEDUSA_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"
-const EMAIL = process.env.ADMIN_EMAIL || "admin@labonnepioche.fr"
-const PASSWORD = process.env.ADMIN_PASSWORD || "AdminPassword1!"
+const EMAIL = process.env.MEDUSA_ADMIN_EMAIL
+const PASSWORD = process.env.MEDUSA_ADMIN_PASSWORD
+
+if (!EMAIL || !PASSWORD) {
+  console.error("❌ Missing required environment variables: MEDUSA_ADMIN_EMAIL and MEDUSA_ADMIN_PASSWORD must be set.")
+  process.exit(1)
+}
 
 async function getAdminToken() {
   const res = await fetch(`${MEDUSA_URL}/auth/user/emailpass`, {
@@ -13,7 +18,12 @@ async function getAdminToken() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email: EMAIL, password: PASSWORD }),
   })
+  if (!res.ok) {
+    const body = await res.text()
+    throw new Error(`Auth failed (${res.status}): ${body}`)
+  }
   const data = await res.json()
+  if (!data.token) throw new Error("Auth response did not include a token")
   return data.token
 }
 

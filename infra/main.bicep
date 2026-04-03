@@ -13,6 +13,14 @@ param location string
 @description('Mot de passe administrateur PostgreSQL')
 param postgresAdminPassword string
 
+@secure()
+@description('Secret JWT pour Medusa (générer avec: openssl rand -hex 32)')
+param jwtSecret string
+
+@secure()
+@description('Secret cookie pour Medusa (générer avec: openssl rand -hex 32)')
+param cookieSecret string
+
 var resourceSuffix = take(uniqueString(subscription().id, environmentName, location), 6)
 var tags = { 'azd-env-name': environmentName }
 
@@ -31,6 +39,8 @@ module resources './modules/resources.bicep' = {
     resourceSuffix: resourceSuffix
     environmentName: environmentName
     postgresAdminPassword: postgresAdminPassword
+    jwtSecret: jwtSecret
+    cookieSecret: cookieSecret
   }
 }
 

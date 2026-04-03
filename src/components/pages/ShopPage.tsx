@@ -118,7 +118,7 @@ export function ShopPage({ onNavigate }: ShopPageProps) {
                       )}
                       <Button
                         size="icon"
-                        disabled={cartLoading}
+                        disabled={cartLoading || (variant.manage_inventory && (variant.inventory_quantity ?? 0) <= 0)}
                         onClick={() => handleAdd(variant.id)}
                       >
                         <Plus size={16} />

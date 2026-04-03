@@ -327,7 +327,9 @@ In **https://github.com/zecloud/la-bonne-pioche/settings/secrets/actions**, add 
 
 | Secret | Value |
 |--------|-------|
-| `POSTGRES_ADMIN_PASSWORD` | `x@xyNb#in6ixdF@Y` |
+| `POSTGRES_ADMIN_PASSWORD` | `<stored in your local azd env file — do not commit>` |
+| `MEDUSA_JWT_SECRET` | `$(openssl rand -hex 32)` |
+| `MEDUSA_COOKIE_SECRET` | `$(openssl rand -hex 32)` |
 
 ### Step 4 — Trigger Deployment
 
@@ -345,7 +347,7 @@ export MEDUSA_BACKEND_URL=https://<your-medusa-server-url>
 cd backend
 npm install
 MEDUSA_ADMIN_EMAIL=admin@labonnepioche.fr \
-MEDUSA_ADMIN_PASSWORD=AdminPass1! \
+MEDUSA_ADMIN_PASSWORD=<your-admin-password> \
 npm run seed
 ```
 

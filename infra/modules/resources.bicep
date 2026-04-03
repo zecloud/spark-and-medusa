@@ -8,10 +8,17 @@ param environmentName string
 @secure()
 param postgresAdminPassword string
 
+@secure()
+param jwtSecret string
+
+@secure()
+param cookieSecret string
+
+@description('Allowed CORS origins for Medusa store/auth (use deployed SWA URL after first deploy)')
+param storeCorsOrigin string = '*'
+
 var postgresAdminUser = 'medusaadmin'
 var postgresDbName = 'medusa'
-var jwtSecret = uniqueString(subscription().id, environmentName, 'jwt-secret')
-var cookieSecret = uniqueString(subscription().id, environmentName, 'cookie-secret')
 
 // ── Log Analytics Workspace ──────────────────────────────────────────────────
 resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
@@ -38,7 +45,7 @@ resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
 
 // ── Container Registry ───────────────────────────────────────────────────────
 resource acr 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
-  name: take(replace('cr${environmentName}${resourceSuffix}', '-', ''), 50)
+  name: take(replace(toLower('cr${environmentName}${resourceSuffix}'), '-', ''), 50)
   location: location
   tags: tags
   sku: { name: 'Basic' }
@@ -188,11 +195,6 @@ resource medusaServer 'Microsoft.App/containerApps@2024-03-01' = {
         external: true
         targetPort: 9000
         transport: 'auto'
-        corsPolicy: {
-          allowedOrigins: ['*']
-          allowedMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
-          allowedHeaders: ['*']
-        }
       }
       registries: [
         {
@@ -226,9 +228,9 @@ resource medusaServer 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'REDIS_URL', secretRef: 'redis-url' }
             { name: 'JWT_SECRET', secretRef: 'jwt-secret' }
             { name: 'COOKIE_SECRET', secretRef: 'cookie-secret' }
-            { name: 'STORE_CORS', value: '*' }
-            { name: 'ADMIN_CORS', value: '*' }
-            { name: 'AUTH_CORS', value: '*' }
+            { name: 'STORE_CORS', value: storeCorsOrigin }
+            { name: 'ADMIN_CORS', value: storeCorsOrigin }
+            { name: 'AUTH_CORS', value: storeCorsOrigin }
           ]
         }
       ]

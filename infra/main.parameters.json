@@ -10,6 +10,12 @@
     },
     "postgresAdminPassword": {
       "value": "${POSTGRES_ADMIN_PASSWORD}"
+    },
+    "jwtSecret": {
+      "value": "${MEDUSA_JWT_SECRET}"
+    },
+    "cookieSecret": {
+      "value": "${MEDUSA_COOKIE_SECRET}"
     }
   }
 }
