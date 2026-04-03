@@ -43,7 +43,11 @@ jobs:
         run: azd provision --no-prompt
         env:
           POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          MEDUSA_COOKIE_SECRET: ${{ secrets.MEDUSA_COOKIE_SECRET }}
+          MEDUSA_JWT_SECRET: ${{ secrets.MEDUSA_JWT_SECRET }}
       - name: Deploy Application
         run: azd deploy --no-prompt
         env:
           POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          MEDUSA_COOKIE_SECRET: ${{ secrets.MEDUSA_COOKIE_SECRET }}
+          MEDUSA_JWT_SECRET: ${{ secrets.MEDUSA_JWT_SECRET }}
