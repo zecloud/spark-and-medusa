@@ -13,7 +13,17 @@ COPY . .
 RUN npm run build
 
 # Verify build output exists
-RUN ls -la .medusa/server/
+RUN if [ ! -d .medusa/server ]; then \
+      echo "Error: expected build output directory .medusa/server was not generated"; \
+      if [ -d .medusa ]; then \
+        echo "Contents of .medusa/:"; \
+        ls -la .medusa/; \
+      else \
+        echo "Contents of project root:"; \
+        ls -la; \
+      fi; \
+      exit 1; \
+    fi && ls -la .medusa/server/
 
 # Stage 2: Production
 FROM node:20-slim
