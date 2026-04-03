@@ -12,7 +12,14 @@ RUN --mount=type=cache,target=/root/.npm \
     npm install
 
 COPY . .
-RUN npm run build
+ARG NODE_ENV=development
+ENV NODE_ENV=$NODE_ENV
+RUN npm run build > /tmp/build.log 2>&1; \
+    BUILD_EXIT=$?; \
+    if [ $BUILD_EXIT -ne 0 ]; then \
+      cat /tmp/build.log; \
+      echo "Build failed with exit $BUILD_EXIT"; exit $BUILD_EXIT; \
+    fi
 
 # Verify build output exists
 RUN if [ ! -d .medusa/server ]; then \

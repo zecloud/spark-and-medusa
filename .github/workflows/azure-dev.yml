@@ -113,6 +113,7 @@ jobs:
           docker buildx build \
             --cache-from type=gha \
             --cache-to   type=gha,mode=max \
+            --build-arg NODE_ENV=development \
             --push \
             --tag "$IMAGE" \
             --file backend/Dockerfile \
