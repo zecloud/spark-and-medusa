@@ -18,12 +18,7 @@ COPY . .
 
 # NODE_ENV=production is required for medusa build to generate .medusa/server
 ENV NODE_ENV=production
-RUN pnpm run build > /tmp/build.log 2>&1; \
-    BUILD_EXIT=$?; \
-    if [ $BUILD_EXIT -ne 0 ]; then \
-      cat /tmp/build.log; \
-      echo "Build failed with exit $BUILD_EXIT"; exit $BUILD_EXIT; \
-    fi
+RUN pnpm run build
 
 # Verify build output exists
 RUN if [ ! -d .medusa/server ]; then \
