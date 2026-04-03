@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-# Secretless Azure federated credentials (OIDC)
-# https://learn.microsoft.com/azure/developer/github/connect-from-azure?tabs=azure-portal%2Clinux#set-up-azure-login-with-openid-connect-authentication
 permissions:
   id-token: write
   contents: read
