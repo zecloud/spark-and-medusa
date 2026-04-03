@@ -7,6 +7,7 @@ services:
   medusa-server:
     project: ./backend
     host: containerapp
+    language: js
     docker:
       path: ./Dockerfile
       context: .
@@ -15,6 +16,7 @@ services:
   medusa-worker:
     project: ./backend
     host: containerapp
+    language: js
     docker:
       path: ./Dockerfile
       context: .
