@@ -3,11 +3,17 @@ FROM node:20-slim AS builder
 
 WORKDIR /app
 
+# Install build tools that native modules may need
+RUN apt-get update && apt-get install -y python3 make g++ && rm -rf /var/lib/apt/lists/*
+
 COPY package*.json ./
 RUN npm install
 
 COPY . .
 RUN npm run build
+
+# Verify build output exists
+RUN ls -la .medusa/server/
 
 # Stage 2: Production
 FROM node:20-slim
