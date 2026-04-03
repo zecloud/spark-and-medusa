@@ -39,6 +39,43 @@ jobs:
             --client-id "$AZURE_CLIENT_ID" \
             --client-secret  "$AZURE_CLIENT_SECRET" \
             --tenant-id "$AZURE_TENANT_ID"
+      - name: Register Azure resource providers
+        run: |
+          az login --service-principal \
+            --username "$AZURE_CLIENT_ID" \
+            --password "$AZURE_CLIENT_SECRET" \
+            --tenant "$AZURE_TENANT_ID"
+          az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+
+          for provider in \
+            Microsoft.DBforPostgreSQL \
+            Microsoft.App \
+            Microsoft.ContainerRegistry \
+            Microsoft.Cache \
+            Microsoft.KeyVault \
+            Microsoft.Web \
+            Microsoft.OperationalInsights \
+            Microsoft.Insights \
+            Microsoft.ManagedIdentity; do
+            az provider register --namespace "$provider" --wait
+          done
+
+          # Explicitly wait for PostgreSQL provider to be fully registered
+          echo "Waiting for Microsoft.DBforPostgreSQL to be registered..."
+          for i in $(seq 1 20); do
+            STATE=$(az provider show --namespace Microsoft.DBforPostgreSQL --query "registrationState" -o tsv)
+            echo "State: $STATE"
+            if [ "$STATE" = "Registered" ]; then
+              echo "Provider registered successfully."
+              break
+            fi
+            sleep 15
+          done
+
+          if [ "$STATE" != "Registered" ]; then
+            echo "Error: Microsoft.DBforPostgreSQL provider registration timed out. Final state: $STATE"
+            exit 1
+          fi
       - name: Provision Infrastructure
         run: azd provision --no-prompt
         env:
