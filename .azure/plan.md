@@ -1,6 +1,6 @@
 # Azure Deployment Plan
 
-> **Status:** Validated
+> **Status:** Ready to Deploy (manual push required — see Section 10)
 
 Generated: 2026-04-03
 
@@ -253,8 +253,107 @@ Generated: 2026-04-03
 
 ## 9. Next Steps
 
-> Current: Planning → Awaiting user approval
+> Current: Ready to Deploy via GitHub Actions
 
-1. Approbation du plan par l'utilisateur
-2. Génération de tous les fichiers (backend, infra, frontend)
-3. `azd up` → déploiement complet
+## 10. Deployment Instructions (Manual Steps Required)
+
+### Environment configured
+- **Subscription:** Abonnement Visual Studio Enterprise (`a103554f-a239-4e88-845f-ac7dafa79fdc`)
+- **Location:** francecentral (backend) / westeurope (SWA)
+- **Environment name:** `labonnepioche-prod`
+- **PostgreSQL password:** saved in `.azure/labonnepioche-prod/.env` (keep secret!)
+
+### Step 1 — Push the branch
+
+The `GH_TOKEN` in this environment lacks `workflow` scope. Push manually from your machine:
+
+```bash
+git push origin feat/medusa-ecommerce
+```
+
+Then open a PR to `main` and merge it (the workflow triggers on push to `main`).
+
+Or push directly to `main` if you prefer:
+```bash
+git push origin feat/medusa-ecommerce:main
+```
+
+### Step 2 — Create Azure Service Principal for GitHub Actions
+
+Run in **Azure Cloud Shell** (https://shell.azure.com) or a terminal with `az` installed:
+
+```bash
+# 1. Create a service principal with Contributor role
+az ad sp create-for-rbac \
+  --name "sp-labonnepioche-github" \
+  --role "Contributor" \
+  --scopes "/subscriptions/a103554f-a239-4e88-845f-ac7dafa79fdc" \
+  --json-auth
+
+# Save the output — you'll need: clientId, clientSecret (or use OIDC), tenantId
+
+# 2. Also grant User Access Administrator (needed for role assignments in Bicep)
+az role assignment create \
+  --assignee <clientId-from-above> \
+  --role "User Access Administrator" \
+  --scope "/subscriptions/a103554f-a239-4e88-845f-ac7dafa79fdc"
+```
+
+For **OIDC (recommended, no secret)**, also run:
+```bash
+az ad app federated-credential create \
+  --id <appId> \
+  --parameters '{
+    "name": "github-labonnepioche",
+    "issuer": "https://token.actions.githubusercontent.com",
+    "subject": "repo:zecloud/la-bonne-pioche:ref:refs/heads/main",
+    "audiences": ["api://AzureADTokenExchange"]
+  }'
+```
+
+### Step 3 — Set GitHub Variables and Secrets
+
+In **https://github.com/zecloud/la-bonne-pioche/settings/variables/actions**, add **Variables**:
+
+| Variable | Value |
+|----------|-------|
+| `AZURE_CLIENT_ID` | `<appId from Step 2>` |
+| `AZURE_TENANT_ID` | `93268eb3-f2fd-4f6c-9dca-50e2ec2cfc16` |
+| `AZURE_SUBSCRIPTION_ID` | `a103554f-a239-4e88-845f-ac7dafa79fdc` |
+| `AZURE_ENV_NAME` | `labonnepioche-prod` |
+| `AZURE_LOCATION` | `francecentral` |
+
+In **https://github.com/zecloud/la-bonne-pioche/settings/secrets/actions**, add **Secrets**:
+
+| Secret | Value |
+|--------|-------|
+| `POSTGRES_ADMIN_PASSWORD` | `x@xyNb#in6ixdF@Y` |
+
+### Step 4 — Trigger Deployment
+
+Push to `main` (or use **Actions → Run workflow** for manual trigger). The workflow will:
+1. Install Node.js 20 + SWA CLI
+2. Run `azd provision` — creates all Azure resources (~10-15 min)
+3. Run `azd deploy` — builds Docker image, pushes to ACR, deploys to ACA + SWA
+
+### Step 5 — After First Deploy: Seed Products
+
+```bash
+# Set the Medusa backend URL (shown in GitHub Actions output)
+export MEDUSA_BACKEND_URL=https://<your-medusa-server-url>
+
+cd backend
+npm install
+MEDUSA_ADMIN_EMAIL=admin@labonnepioche.fr \
+MEDUSA_ADMIN_PASSWORD=AdminPass1! \
+npm run seed
+```
+
+The seed script will print your `VITE_MEDUSA_PUBLISHABLE_KEY`. Set it as a GitHub Variable then re-run `azd deploy frontend` to update the SWA.
+
+### Step 6 — Configure Medusa Admin
+
+Visit `https://<medusa-server-url>/app` to:
+- Verify the 3 kit products were created
+- Create shipping options (required for checkout)
+- Configure the `manual` payment provider (for payment-at-delivery)
