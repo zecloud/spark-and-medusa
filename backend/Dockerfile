@@ -14,9 +14,10 @@ RUN --mount=type=cache,target=/root/.npm \
 COPY . .
 ARG NODE_ENV=development
 ENV NODE_ENV=$NODE_ENV
-RUN npm run build 2>&1 | tee /tmp/build.log; \
-    BUILD_EXIT=${PIPESTATUS[0]}; \
+RUN npm run build > /tmp/build.log 2>&1; \
+    BUILD_EXIT=$?; \
     if [ $BUILD_EXIT -ne 0 ]; then \
+      cat /tmp/build.log; \
       echo "Build failed with exit $BUILD_EXIT"; exit $BUILD_EXIT; \
     fi
 
