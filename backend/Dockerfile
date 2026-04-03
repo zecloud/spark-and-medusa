@@ -14,7 +14,7 @@ FROM node:20-slim
 
 WORKDIR /app
 
-# Copy built output and manifests required for npm install
+# Copy built output for runtime and package manifests for npm install
 COPY --from=builder /app/.medusa/server .
 COPY --from=builder /app/package*.json ./
 
