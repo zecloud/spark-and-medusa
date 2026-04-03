@@ -98,7 +98,7 @@ resource kvSecretsUserRole 'Microsoft.Authorization/roleAssignments@2022-04-01' 
 }
 
 // ── PostgreSQL Flexible Server ───────────────────────────────────────────────
-resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2023-12-01' = {
+resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2022-12-01' = {
   name: 'psql-${resourceSuffix}'
   location: location
   tags: tags
@@ -121,7 +121,7 @@ resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2023-12-01' = {
   }
 }
 
-resource postgresDb 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2023-12-01' = {
+resource postgresDb 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2022-12-01' = {
   parent: postgres
   name: postgresDbName
   properties: {
@@ -131,7 +131,7 @@ resource postgresDb 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2023-12
 }
 
 // Autoriser les services Azure (Container Apps → PostgreSQL)
-resource postgresFirewall 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRules@2023-12-01' = {
+resource postgresFirewall 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRules@2022-12-01' = {
   parent: postgres
   name: 'AllowAzureServices'
   properties: {
