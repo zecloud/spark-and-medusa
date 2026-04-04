@@ -75,21 +75,17 @@ async function seed() {
   }
 
   // 3. Publishable API Key
-  const predefinedToken = process.env.MEDUSA_PUBLISHABLE_KEY
   console.log("🔑 Vérification/Création de la clé API publiable...")
   const keysData = await apiFetch<{ api_keys: any[] }>(`${MEDUSA_URL}/admin/api-keys?limit=50`, { method: "GET", headers })
   let api_key = keysData.api_keys.find((k: any) => k.title === "La Bonne Pioche Storefront")
   if (api_key) {
     console.log(`♻️  API Key existante réutilisée: ${api_key.id}`)
-    if (predefinedToken && api_key.token !== predefinedToken) {
-      console.log(`\n⚠️  La clé existante ne correspond pas au secret GitHub MEDUSA_PUBLISHABLE_KEY.`)
-      console.log(`    Vérifiez la valeur du secret GitHub MEDUSA_PUBLISHABLE_KEY dans les paramètres du dépôt.\n`)
+    if (api_key.token) {
+      // Publishable keys are public by design — they are baked into the frontend bundle.
+      console.log(`PUBLISHABLE_KEY=${api_key.token}`)
     }
   } else {
     const body: Record<string, string> = { title: "La Bonne Pioche Storefront", type: "publishable" }
-    if (predefinedToken) {
-      body.token = predefinedToken
-    }
     const created = await apiFetch<{ api_key: any }>(`${MEDUSA_URL}/admin/api-keys`, {
       method: "POST",
       headers,
@@ -97,11 +93,12 @@ async function seed() {
     })
     api_key = created.api_key
     console.log(`✅ API Key créée: ${api_key.id}`)
-    if (!predefinedToken) {
-      console.log(`\n⚠️  Aucun MEDUSA_PUBLISHABLE_KEY défini. La clé a été générée automatiquement.`)
-      console.log(`    Copiez-la depuis l'admin Medusa (Settings > API Keys > "La Bonne Pioche Storefront")`)
-      console.log(`    et ajoutez-la comme secret GitHub MEDUSA_PUBLISHABLE_KEY pour les prochains builds.\n`)
+    if (api_key.token) {
+      // Publishable keys are public by design — they are baked into the frontend bundle.
+      console.log(`PUBLISHABLE_KEY=${api_key.token}`)
     }
+    console.log(`\n⚠️  Copiez la clé token depuis l'admin Medusa (Settings > API Keys > "La Bonne Pioche Storefront")`)
+    console.log(`    et ajoutez-la comme secret GitHub MEDUSA_PUBLISHABLE_KEY pour les prochains builds.\n`)
   }
 
   // Associer la clé au sales channel (idempotent)
