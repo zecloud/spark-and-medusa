@@ -12,6 +12,25 @@ interface NavigationProps {
 export function Navigation({ currentPage, onPageChange, cartCount }: NavigationProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
+  const CartButton = (
+    <Button
+      variant={cartCount > 0 ? 'default' : 'ghost'}
+      size="sm"
+      className="relative"
+      onClick={() => onPageChange('checkout')}
+    >
+      <ShoppingCart size={20} />
+      {cartCount > 0 && (
+        <Badge
+          variant="secondary"
+          className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs"
+        >
+          {cartCount}
+        </Badge>
+      )}
+    </Button>
+  )
+
   const navItems = [
     { id: 'home', label: 'Accueil', icon: null },
     { id: 'shop', label: 'Boutique', icon: ShoppingCart },
@@ -51,41 +70,11 @@ export function Navigation({ currentPage, onPageChange, cartCount }: NavigationP
                 )}
               </button>
             ))}
-            <Button
-              variant={cartCount > 0 ? 'default' : 'ghost'}
-              size="sm"
-              className="relative"
-              onClick={() => onPageChange('checkout')}
-            >
-              <ShoppingCart size={20} />
-              {cartCount > 0 && (
-                <Badge
-                  variant="secondary"
-                  className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs"
-                >
-                  {cartCount}
-                </Badge>
-              )}
-            </Button>
+            {CartButton}
           </div>
 
           <div className="flex items-center gap-2 md:hidden">
-            <Button
-              variant={cartCount > 0 ? 'default' : 'ghost'}
-              size="sm"
-              className="relative"
-              onClick={() => onPageChange('checkout')}
-            >
-              <ShoppingCart size={20} />
-              {cartCount > 0 && (
-                <Badge
-                  variant="secondary"
-                  className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs"
-                >
-                  {cartCount}
-                </Badge>
-              )}
-            </Button>
+            {CartButton}
             <Button
               variant="ghost"
               size="icon"
