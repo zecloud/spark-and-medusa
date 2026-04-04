@@ -184,8 +184,20 @@ jobs:
 
           cd backend
           pnpm install --frozen-lockfile
+
+          # Désactive -e pour capturer l'erreur du seed
+          set +e
           SEED_LOG=$(MEDUSA_BACKEND_URL="${MEDUSA_URL}" pnpm run seed 2>&1)
+          SEED_EXIT=$?
+          set -e
+
           echo "$SEED_LOG"
+
+          if [ $SEED_EXIT -ne 0 ]; then
+            echo "❌ Seed failed with exit code $SEED_EXIT"
+            exit $SEED_EXIT
+          fi
+
           PUBLISHABLE_KEY=$(echo "$SEED_LOG" | (grep -m1 "^PUBLISHABLE_KEY=" || true) | sed 's/^PUBLISHABLE_KEY=//')
           if [ -n "$PUBLISHABLE_KEY" ]; then
             echo "publishable_key=${PUBLISHABLE_KEY}" >> "$GITHUB_OUTPUT"
