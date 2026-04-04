@@ -355,7 +355,7 @@ npm run seed
 
 If `MEDUSA_PUBLISHABLE_KEY` was set as a GitHub secret before the first deploy, the frontend bundle already contains the correct key and **no re-deploy is needed**. The seed will create the API key in Medusa using that same token.
 
-If the key was not set in advance, the seed will print the generated key and you must update the GitHub secret `MEDUSA_PUBLISHABLE_KEY`, then re-run the workflow to rebuild the frontend.
+If the key was not set in advance, the seed will create it in Medusa, but it will not print the generated token. Retrieve the publishable key from the Medusa admin UI (`https://<medusa-server-url>/app`), update the GitHub secret `MEDUSA_PUBLISHABLE_KEY`, then re-run the workflow to rebuild the frontend.
 
 ### Step 6 — Configure Medusa Admin
 
