@@ -106,6 +106,9 @@ jobs:
       - name: Build frontend with backend URL
         run: |
           MEDUSA_URL=$(azd env get-value MEDUSA_SERVER_URL)
+          # Persist the backend URL in the AZD env so azd deploy passes it to the
+          # Container App (main.parameters.json uses ${MEDUSA_BACKEND_URL})
+          azd env set MEDUSA_BACKEND_URL "${MEDUSA_URL}"
           echo "VITE_MEDUSA_BACKEND_URL=${MEDUSA_URL}" > .env.production
           npm run build
 
