@@ -112,6 +112,7 @@ jobs:
       - name: Build & Push Docker image to ACR (with GHA cache)
         run: |
           ACR=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT)
+          MEDUSA_URL=$(azd env get-value MEDUSA_SERVER_URL)
           IMAGE="${ACR}/backend:${{ github.sha }}"
 
           az acr login --name "${ACR%%.*}"
@@ -119,6 +120,7 @@ jobs:
           docker buildx build \
             --cache-from type=gha \
             --cache-to   type=gha,mode=max \
+            --build-arg MEDUSA_BACKEND_URL="${MEDUSA_URL}" \
             --push \
             --tag "$IMAGE" \
             --file backend/Dockerfile \
