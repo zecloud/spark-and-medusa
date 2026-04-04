@@ -76,14 +76,13 @@ async function seed() {
 
   // 3. Publishable API Key
   const predefinedToken = process.env.MEDUSA_PUBLISHABLE_KEY
-  const maskToken = (t: string) => t.slice(0, 6) + "****" + t.slice(-4)
   console.log("🔑 Vérification/Création de la clé API publiable...")
   const keysData = await apiFetch<{ api_keys: any[] }>(`${MEDUSA_URL}/admin/api-keys?limit=50`, { method: "GET", headers })
   let api_key = keysData.api_keys.find((k: any) => k.title === "La Bonne Pioche Storefront")
   if (api_key) {
     console.log(`♻️  API Key existante réutilisée: ${api_key.id}`)
     if (predefinedToken && api_key.token !== predefinedToken) {
-      console.log(`\n⚠️  La clé existante (${maskToken(api_key.token)}) ne correspond pas au secret GitHub MEDUSA_PUBLISHABLE_KEY.`)
+      console.log(`\n⚠️  La clé existante ne correspond pas au secret GitHub MEDUSA_PUBLISHABLE_KEY.`)
       console.log(`    Vérifiez la valeur du secret GitHub MEDUSA_PUBLISHABLE_KEY dans les paramètres du dépôt.\n`)
     }
   } else {
@@ -97,7 +96,7 @@ async function seed() {
       body: JSON.stringify(body),
     })
     api_key = created.api_key
-    console.log(`✅ API Key créée: ${maskToken(api_key.token)}`)
+    console.log(`✅ API Key créée: ${api_key.id}`)
     if (!predefinedToken) {
       console.log(`\n⚠️  Aucun MEDUSA_PUBLISHABLE_KEY défini. Récupérez la clé depuis l'admin Medusa (Settings > API Keys)`)
       console.log(`    et ajoutez-la comme secret GitHub MEDUSA_PUBLISHABLE_KEY.\n`)
