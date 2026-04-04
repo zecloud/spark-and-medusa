@@ -8,7 +8,7 @@
     "start": "medusa start",
     "predeploy": "medusa db:migrate",
     "create-admin": "sh -c 'if [ -n \"$MEDUSA_ADMIN_EMAIL\" ] && [ -n \"$MEDUSA_ADMIN_PASSWORD\" ]; then output=$(medusa user -e \"$MEDUSA_ADMIN_EMAIL\" -p \"$MEDUSA_ADMIN_PASSWORD\" 2>&1); status=$?; if [ $status -eq 0 ]; then printf \"%s\\n\" \"$output\"; elif printf \"%s\" \"$output\" | grep -qi \"already exists\"; then printf \"%s\\n\" \"$output\"; else printf \"%s\\n\" \"$output\" >&2; exit $status; fi; else echo \"Error: MEDUSA_ADMIN_EMAIL and MEDUSA_ADMIN_PASSWORD must be set\" >&2; exit 1; fi'",
-    "seed": "npx tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "@medusajs/admin-sdk": "^2.0.0",
@@ -25,7 +25,6 @@
   "devDependencies": {
     "@swc/core": "^1.15.21",
     "@types/node": "^20.0.0",
-    "ts-node": "^10.9.0",
     "tsx": "^4.0.0",
     "typescript": "^5.7.2"
   }

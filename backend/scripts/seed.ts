@@ -132,6 +132,11 @@ async function seed() {
     const existing = existingProds.products.find((p: any) => p.handle === kit.handle)
     if (existing) {
       console.log(`♻️  Produit déjà existant: ${existing.title} (${existing.id})`)
+      await apiFetch(`${MEDUSA_URL}/admin/sales-channels/${sales_channel.id}/products`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ add: [existing.id] }),
+      })
       continue
     }
     const { product } = await apiFetch<{ product: any }>(`${MEDUSA_URL}/admin/products`, {
