@@ -7,7 +7,7 @@
     "build": "medusa build",
     "start": "medusa start",
     "predeploy": "medusa db:migrate",
-    "create-admin": "medusa user -e \"$MEDUSA_ADMIN_EMAIL\" -p \"$MEDUSA_ADMIN_PASSWORD\"",
+    "create-admin": "sh -c 'if [ -n \"$MEDUSA_ADMIN_EMAIL\" ] && [ -n \"$MEDUSA_ADMIN_PASSWORD\" ]; then medusa user -e \"$MEDUSA_ADMIN_EMAIL\" -p \"$MEDUSA_ADMIN_PASSWORD\"; else echo \"Error: MEDUSA_ADMIN_EMAIL and MEDUSA_ADMIN_PASSWORD must be set\" >&2; exit 1; fi'",
     "seed": "npx ts-node scripts/seed.ts"
   },
   "dependencies": {
