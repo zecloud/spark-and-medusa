@@ -98,8 +98,9 @@ async function seed() {
     api_key = created.api_key
     console.log(`✅ API Key créée: ${api_key.id}`)
     if (!predefinedToken) {
-      console.log(`\n⚠️  Aucun MEDUSA_PUBLISHABLE_KEY défini. Récupérez la clé depuis l'admin Medusa (Settings > API Keys)`)
-      console.log(`    et ajoutez-la comme secret GitHub MEDUSA_PUBLISHABLE_KEY.\n`)
+      console.log(`\n⚠️  Aucun MEDUSA_PUBLISHABLE_KEY défini. La clé a été générée automatiquement.`)
+      console.log(`    Copiez-la depuis l'admin Medusa (Settings > API Keys > "La Bonne Pioche Storefront")`)
+      console.log(`    et ajoutez-la comme secret GitHub MEDUSA_PUBLISHABLE_KEY pour les prochains builds.\n`)
     }
   }
 
