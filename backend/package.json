@@ -7,15 +7,18 @@
     "build": "medusa build",
     "start": "medusa start",
     "predeploy": "medusa db:migrate",
+    "create-admin": "sh -c 'if [ -n \"$MEDUSA_ADMIN_EMAIL\" ] && [ -n \"$MEDUSA_ADMIN_PASSWORD\" ]; then medusa user -e \"$MEDUSA_ADMIN_EMAIL\" -p \"$MEDUSA_ADMIN_PASSWORD\"; else echo \"Error: MEDUSA_ADMIN_EMAIL and MEDUSA_ADMIN_PASSWORD must be set\" >&2; exit 1; fi'",
     "seed": "npx ts-node scripts/seed.ts"
   },
   "dependencies": {
     "@medusajs/admin-sdk": "^2.0.0",
-    "@medusajs/medusa": "^2.0.0",
     "@medusajs/framework": "^2.0.0",
+    "@medusajs/medusa": "^2.0.0",
+    "date-fns": "^4.1.0",
     "pg": "^8.13.0"
   },
   "devDependencies": {
+    "@swc/core": "^1.15.21",
     "@types/node": "^20.0.0",
     "ts-node": "^10.9.0",
     "typescript": "^5.7.2"

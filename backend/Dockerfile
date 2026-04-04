@@ -51,4 +51,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 
 EXPOSE 9000
 
-CMD ["sh", "-c", "pnpm run predeploy && pnpm run start"]
+CMD ["sh", "-c", "pnpm run predeploy && if [ -n \"$MEDUSA_ADMIN_EMAIL\" ] && [ -n \"$MEDUSA_ADMIN_PASSWORD\" ]; then pnpm run create-admin; elif [ -n \"$MEDUSA_ADMIN_EMAIL\" ] || [ -n \"$MEDUSA_ADMIN_PASSWORD\" ]; then echo \"Error: both MEDUSA_ADMIN_EMAIL and MEDUSA_ADMIN_PASSWORD must be set together to bootstrap an admin user\" >&2; exit 1; fi && pnpm run start"]
