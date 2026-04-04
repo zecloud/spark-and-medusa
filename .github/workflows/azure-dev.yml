@@ -31,10 +31,8 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      - name: Install & Build frontend
-        run: |
-          npm install 
-          npm run build
+      - name: Install frontend dependencies
+        run: npm install
 
       # ── Docker Buildx (cache layers) ──────────────────────────
       - name: Set up Docker Buildx
@@ -105,6 +103,12 @@ jobs:
       # medusa-server et medusa-worker partagent le même Dockerfile.
       # On build manuellement ici avec le cache GHA pour éviter
       # qu'azd deploy le build deux fois.
+      - name: Build frontend with backend URL
+        run: |
+          MEDUSA_URL=$(azd env get-value MEDUSA_SERVER_URL)
+          echo "VITE_MEDUSA_BACKEND_URL=${MEDUSA_URL}" > .env.production
+          npm run build
+
       - name: Build & Push Docker image to ACR (with GHA cache)
         run: |
           ACR=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT)
