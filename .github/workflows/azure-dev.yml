@@ -112,6 +112,10 @@ jobs:
         run: |
           ACR=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT)
           MEDUSA_URL=$(azd env get-value MEDUSA_SERVER_URL)
+          if [ -z "${MEDUSA_URL}" ]; then
+            echo "Error: MEDUSA_SERVER_URL is empty. Infrastructure provisioning may have failed or the output is not yet available."
+            exit 1
+          fi
           IMAGE="${ACR}/backend:${{ github.sha }}"
 
           az acr login --name "${ACR%%.*}"
@@ -173,7 +177,7 @@ jobs:
           pnpm install --frozen-lockfile
           SEED_LOG=$(MEDUSA_BACKEND_URL="${MEDUSA_URL}" pnpm run seed 2>&1)
           echo "$SEED_LOG"
-          PUBLISHABLE_KEY=$(echo "$SEED_LOG" | grep "^PUBLISHABLE_KEY=" | head -1 | sed 's/^PUBLISHABLE_KEY=//')
+          PUBLISHABLE_KEY=$(echo "$SEED_LOG" | (grep -m1 "^PUBLISHABLE_KEY=" || true) | sed 's/^PUBLISHABLE_KEY=//')
           if [ -n "$PUBLISHABLE_KEY" ]; then
             echo "publishable_key=${PUBLISHABLE_KEY}" >> "$GITHUB_OUTPUT"
             echo "✅ Clé publiable capturée."
