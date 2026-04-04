@@ -106,6 +106,10 @@ jobs:
       - name: Build frontend with backend URL
         run: |
           MEDUSA_URL=$(azd env get-value MEDUSA_SERVER_URL)
+          if [ -z "${MEDUSA_URL}" ]; then
+            echo "Error: MEDUSA_SERVER_URL is empty. Infrastructure provisioning may have failed or the output is not yet available."
+            exit 1
+          fi
           # Persist the backend URL in the AZD env so azd deploy passes it to the
           # Container App (main.parameters.json uses ${MEDUSA_BACKEND_URL})
           azd env set MEDUSA_BACKEND_URL "${MEDUSA_URL}"
