@@ -51,4 +51,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 
 EXPOSE 9000
 
-CMD ["sh", "-c", "pnpm run predeploy && pnpm run start"]
+CMD ["sh", "-c", "pnpm run predeploy && if [ -n \"$MEDUSA_ADMIN_EMAIL\" ]; then pnpm run create-admin || true; fi && pnpm run start"]
