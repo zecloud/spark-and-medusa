@@ -89,13 +89,14 @@ async function seed() {
     api_key = created.api_key
     console.log(`✅ API Key créée: ${api_key.token}`)
     console.log(`\n⚠️  Ajoute cette clé dans ton .env frontend:\nVITE_MEDUSA_PUBLISHABLE_KEY=${api_key.token}\n`)
-
-    await apiFetch(`${MEDUSA_URL}/admin/api-keys/${api_key.id}/sales-channels`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ add: [sales_channel.id] }),
-    })
   }
+
+  // Associer la clé au sales channel (idempotent)
+  await apiFetch(`${MEDUSA_URL}/admin/api-keys/${api_key.id}/sales-channels`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ add: [sales_channel.id] }),
+  })
 
   // 4. Kits pique-nique
   const kits = [
