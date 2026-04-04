@@ -11,6 +11,9 @@ importers:
       '@medusajs/admin-sdk':
         specifier: ^2.0.0
         version: 2.13.5
+      '@medusajs/admin-shared':
+        specifier: ^2.0.0
+        version: 2.13.5
       '@medusajs/dashboard':
         specifier: ^2.0.0
         version: 2.13.5(typescript@5.9.3)
