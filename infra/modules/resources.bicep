@@ -116,6 +116,9 @@ resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2022-12-01' = {
     version: '16'
     administratorLogin: postgresAdminUser
     administratorLoginPassword: postgresAdminPassword
+    network: {
+      publicNetworkAccess: 'Enabled'
+    }
     storage: {
       storageSizeGB: 32
     }
@@ -180,7 +183,7 @@ resource containerAppsEnv 'Microsoft.App/managedEnvironments@2024-03-01' = {
 }
 
 // ── Variables communes Medusa ────────────────────────────────────────────────
-var databaseUrl = 'postgresql://${postgresAdminUser}:${postgresAdminPassword}@${postgres.properties.fullyQualifiedDomainName}:5432/${postgresDbName}?sslmode=require'
+var databaseUrl = 'postgresql://${uriComponent(postgresAdminUser)}:${uriComponent(postgresAdminPassword)}@${postgres.properties.fullyQualifiedDomainName}:5432/${postgresDbName}?sslmode=require'
 var redisUrl = 'rediss://:${redis.listKeys().primaryKey}@${redis.properties.hostName}:${redis.properties.sslPort}'
 
 // ── Medusa Server Container App ──────────────────────────────────────────────
