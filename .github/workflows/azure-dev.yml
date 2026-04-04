@@ -25,14 +25,19 @@ jobs:
         uses: actions/checkout@v4
 
       # ── Frontend ──────────────────────────────────────────────
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: latest
+
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
+          cache: 'pnpm'
 
       - name: Install frontend dependencies
-        run: npm install
+        run: pnpm install
 
       # ── Docker Buildx (cache layers) ──────────────────────────
       - name: Set up Docker Buildx
@@ -115,7 +120,7 @@ jobs:
           azd env set MEDUSA_BACKEND_URL "${MEDUSA_URL}"
           echo "VITE_MEDUSA_BACKEND_URL=${MEDUSA_URL}" > .env.production
           echo "VITE_MEDUSA_PUBLISHABLE_KEY=${{ secrets.MEDUSA_PUBLISHABLE_KEY }}" >> .env.production
-          npm run build
+          pnpm run build
 
       - name: Build & Push Docker image to ACR (with GHA cache)
         run: |
@@ -140,7 +145,7 @@ jobs:
 
       # ── Install SWA CLI (seulement pour le deploy frontend) ───
       - name: Install SWA CLI
-        run: npm install -g @azure/static-web-apps-cli
+        run: pnpm add -g @azure/static-web-apps-cli
 
       # ── Deploy ────────────────────────────────────────────────
       - name: Deploy Application
@@ -177,8 +182,8 @@ jobs:
           fi
 
           cd backend
-          npm install
-          MEDUSA_BACKEND_URL="${MEDUSA_URL}" npm run seed
+          pnpm install
+          MEDUSA_BACKEND_URL="${MEDUSA_URL}" pnpm run seed
         env:
           MEDUSA_ADMIN_EMAIL: ${{ secrets.MEDUSA_ADMIN_EMAIL }}
           MEDUSA_ADMIN_PASSWORD: ${{ secrets.MEDUSA_ADMIN_PASSWORD }}
