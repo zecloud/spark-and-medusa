@@ -40,11 +40,14 @@ hooks:
         Write-Host "Frontend: $(azd env get-value FRONTEND_URL)"
         Write-Host ""
         Write-Host "Etapes suivantes:"
-        Write-Host "1. Lance le seed: cd backend && npm run seed"
+        Write-Host "1. Lance le deploiement: azd deploy"
+        Write-Host "2. Le seed s'execute automatiquement apres le deploiement en CI."
+        Write-Host "   Pour un seed manuel: cd backend && npm install && npm run seed"
     posix:
       shell: sh
       run: |
         echo "Infrastructure deployee !"
         echo "Medusa: $(azd env get-value MEDUSA_SERVER_URL)"
         echo "Frontend: $(azd env get-value FRONTEND_URL)"
-        echo "Etape suivante: cd backend && npm run seed"
+        echo "Le seed s'execute automatiquement apres azd deploy en CI."
+        echo "Pour un seed manuel: cd backend && npm install && npm run seed"

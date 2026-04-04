@@ -151,3 +151,34 @@ jobs:
           MEDUSA_JWT_SECRET: ${{ secrets.MEDUSA_JWT_SECRET }}
           MEDUSA_ADMIN_EMAIL: ${{ secrets.MEDUSA_ADMIN_EMAIL }}
           MEDUSA_ADMIN_PASSWORD: ${{ secrets.MEDUSA_ADMIN_PASSWORD }}
+
+      # ── Seed ──────────────────────────────────────────────────
+      - name: Seed Medusa
+        run: |
+          MEDUSA_URL=$(azd env get-value MEDUSA_SERVER_URL)
+          if [ -z "${MEDUSA_URL}" ]; then
+            echo "Error: MEDUSA_SERVER_URL is empty."
+            exit 1
+          fi
+
+          echo "⏳ Waiting for Medusa server at ${MEDUSA_URL}/health..."
+          STATUS="000"
+          for i in $(seq 1 30); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${MEDUSA_URL}/health")
+            [ -n "$STATUS" ] || STATUS="000"
+            echo "Attempt $i/30 – HTTP $STATUS"
+            [ "$STATUS" = "200" ] && echo "✅ Medusa is up!" && break
+            sleep 10
+          done
+
+          if [ "$STATUS" != "200" ]; then
+            echo "❌ Medusa did not become healthy in time. Final status: $STATUS"
+            exit 1
+          fi
+
+          cd backend
+          npm install
+          MEDUSA_BACKEND_URL="${MEDUSA_URL}" npm run seed
+        env:
+          MEDUSA_ADMIN_EMAIL: ${{ secrets.MEDUSA_ADMIN_EMAIL }}
+          MEDUSA_ADMIN_PASSWORD: ${{ secrets.MEDUSA_ADMIN_PASSWORD }}
