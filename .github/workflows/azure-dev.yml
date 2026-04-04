@@ -191,11 +191,11 @@ jobs:
           SEED_EXIT=$?
           set -e
 
-          echo "$SEED_LOG"
+          printf '%s\n' "$SEED_LOG"
 
-          if [ $SEED_EXIT -ne 0 ]; then
+          if [ "$SEED_EXIT" -ne 0 ]; then
             echo "❌ Seed failed with exit code $SEED_EXIT"
-            exit $SEED_EXIT
+            exit "$SEED_EXIT"
           fi
 
           PUBLISHABLE_KEY=$(echo "$SEED_LOG" | (grep -m1 "^PUBLISHABLE_KEY=" || true) | sed 's/^PUBLISHABLE_KEY=//')
