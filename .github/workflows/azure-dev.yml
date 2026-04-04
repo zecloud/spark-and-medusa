@@ -164,7 +164,8 @@ jobs:
           echo "⏳ Waiting for Medusa server at ${MEDUSA_URL}/health..."
           STATUS="000"
           for i in $(seq 1 30); do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${MEDUSA_URL}/health" || echo "000")
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${MEDUSA_URL}/health")
+            [ -n "$STATUS" ] || STATUS="000"
             echo "Attempt $i/30 – HTTP $STATUS"
             [ "$STATUS" = "200" ] && echo "✅ Medusa is up!" && break
             sleep 10
