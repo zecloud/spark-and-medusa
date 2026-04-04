@@ -23,6 +23,9 @@ param medusaAdminPassword string
 @description('Allowed CORS origins for Medusa store/auth (use deployed SWA URL after first deploy)')
 param storeCorsOrigin string = '*'
 
+@description('URL publique du backend Medusa (ex. https://ca-medusa-server-xxxx.region.azurecontainerapps.io). Laisser vide au premier déploiement, puis définir MEDUSA_BACKEND_URL et redéployer.')
+param medusaBackendUrl string = ''
+
 var postgresAdminUser = 'medusaadmin'
 var postgresDbName = 'medusa'
 
@@ -244,6 +247,7 @@ resource medusaServer 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'STORE_CORS', value: storeCorsOrigin }
             { name: 'ADMIN_CORS', value: storeCorsOrigin }
             { name: 'AUTH_CORS', value: storeCorsOrigin }
+            { name: 'MEDUSA_BACKEND_URL', value: medusaBackendUrl }
           ]
         }
       ]

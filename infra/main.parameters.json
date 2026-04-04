@@ -22,6 +22,9 @@
     },
     "medusaAdminPassword": {
       "value": "${MEDUSA_ADMIN_PASSWORD}"
+    },
+    "medusaBackendUrl": {
+      "value": "${MEDUSA_BACKEND_URL}"
     }
   }
 }

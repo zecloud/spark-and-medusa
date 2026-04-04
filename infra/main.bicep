@@ -29,6 +29,9 @@ param medusaAdminEmail string
 @description('Mot de passe de l\'administrateur Medusa initial')
 param medusaAdminPassword string
 
+@description('URL publique du backend Medusa (ex. https://ca-medusa-server-xxxx.region.azurecontainerapps.io). Laisser vide au premier déploiement, puis définir MEDUSA_BACKEND_URL et redéployer.')
+param medusaBackendUrl string = ''
+
 var resourceSuffix = take(uniqueString(subscription().id, environmentName, location), 6)
 var tags = { 'azd-env-name': environmentName }
 
@@ -51,6 +54,7 @@ module resources './modules/resources.bicep' = {
     cookieSecret: cookieSecret
     medusaAdminEmail: medusaAdminEmail
     medusaAdminPassword: medusaAdminPassword
+    medusaBackendUrl: medusaBackendUrl
   }
 }
 
