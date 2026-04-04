@@ -80,6 +80,10 @@ async function seed() {
   let api_key = keysData.api_keys.find((k: any) => k.title === "La Bonne Pioche Storefront")
   if (api_key) {
     console.log(`♻️  API Key existante réutilisée: ${api_key.id}`)
+    if (api_key.token) {
+      // Publishable keys are public by design — they are baked into the frontend bundle.
+      console.log(`PUBLISHABLE_KEY=${api_key.token}`)
+    }
   } else {
     const body: Record<string, string> = { title: "La Bonne Pioche Storefront", type: "publishable" }
     const created = await apiFetch<{ api_key: any }>(`${MEDUSA_URL}/admin/api-keys`, {
@@ -89,6 +93,10 @@ async function seed() {
     })
     api_key = created.api_key
     console.log(`✅ API Key créée: ${api_key.id}`)
+    if (api_key.token) {
+      // Publishable keys are public by design — they are baked into the frontend bundle.
+      console.log(`PUBLISHABLE_KEY=${api_key.token}`)
+    }
     console.log(`\n⚠️  Copiez la clé token depuis l'admin Medusa (Settings > API Keys > "La Bonne Pioche Storefront")`)
     console.log(`    et ajoutez-la comme secret GitHub MEDUSA_PUBLISHABLE_KEY pour les prochains builds.\n`)
   }

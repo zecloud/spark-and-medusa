@@ -108,20 +108,6 @@ jobs:
       # medusa-server et medusa-worker partagent le même Dockerfile.
       # On build manuellement ici avec le cache GHA pour éviter
       # qu'azd deploy le build deux fois.
-      - name: Build frontend with backend URL
-        run: |
-          MEDUSA_URL=$(azd env get-value MEDUSA_SERVER_URL)
-          if [ -z "${MEDUSA_URL}" ]; then
-            echo "Error: MEDUSA_SERVER_URL is empty. Infrastructure provisioning may have failed or the output is not yet available."
-            exit 1
-          fi
-          # Persist the backend URL in the AZD env so azd deploy passes it to the
-          # Container App (main.parameters.json uses ${MEDUSA_BACKEND_URL})
-          azd env set MEDUSA_BACKEND_URL "${MEDUSA_URL}"
-          echo "VITE_MEDUSA_BACKEND_URL=${MEDUSA_URL}" > .env.production
-          echo "VITE_MEDUSA_PUBLISHABLE_KEY=${{ secrets.MEDUSA_PUBLISHABLE_KEY }}" >> .env.production
-          pnpm run build
-
       - name: Build & Push Docker image to ACR (with GHA cache)
         run: |
           ACR=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT)
@@ -139,17 +125,18 @@ jobs:
             --file backend/Dockerfile \
             backend/
 
-          # Expose l'image pour azd deploy
+          # Expose l'image et l'URL backend pour azd deploy
           azd env set DOCKER_IMAGE_TAG "$IMAGE"
           echo "DOCKER_IMAGE_TAG=$IMAGE" >> "$GITHUB_ENV"
+          azd env set MEDUSA_BACKEND_URL "${MEDUSA_URL}"
 
       # ── Install SWA CLI (seulement pour le deploy frontend) ───
       - name: Install SWA CLI
         run: pnpm add -g @azure/static-web-apps-cli
 
-      # ── Deploy ────────────────────────────────────────────────
-      - name: Deploy Application
-        run: azd deploy --no-prompt
+      # ── Deploy backend services ────────────────────────────────
+      - name: Deploy Backend Services
+        run: azd deploy medusa-server medusa-worker --no-prompt
         env:
           POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
           MEDUSA_COOKIE_SECRET: ${{ secrets.MEDUSA_COOKIE_SECRET }}
@@ -159,6 +146,7 @@ jobs:
 
       # ── Seed ──────────────────────────────────────────────────
       - name: Seed Medusa
+        id: seed
         run: |
           MEDUSA_URL=$(azd env get-value MEDUSA_SERVER_URL)
           if [ -z "${MEDUSA_URL}" ]; then
@@ -183,8 +171,40 @@ jobs:
 
           cd backend
           pnpm install --frozen-lockfile
-          MEDUSA_BACKEND_URL="${MEDUSA_URL}" pnpm run seed
+          SEED_LOG=$(MEDUSA_BACKEND_URL="${MEDUSA_URL}" pnpm run seed 2>&1)
+          echo "$SEED_LOG"
+          PUBLISHABLE_KEY=$(echo "$SEED_LOG" | grep "^PUBLISHABLE_KEY=" | head -1 | sed 's/^PUBLISHABLE_KEY=//')
+          if [ -n "$PUBLISHABLE_KEY" ]; then
+            echo "publishable_key=${PUBLISHABLE_KEY}" >> "$GITHUB_OUTPUT"
+            echo "✅ Clé publiable capturée."
+          fi
         env:
           MEDUSA_ADMIN_EMAIL: ${{ secrets.MEDUSA_ADMIN_EMAIL }}
           MEDUSA_ADMIN_PASSWORD: ${{ secrets.MEDUSA_ADMIN_PASSWORD }}
-          MEDUSA_PUBLISHABLE_KEY: ${{ secrets.MEDUSA_PUBLISHABLE_KEY }}
+
+      # ── Build frontend with the publishable key from seed ─────
+      - name: Build frontend with backend URL
+        run: |
+          MEDUSA_URL=$(azd env get-value MEDUSA_SERVER_URL)
+          if [ -z "${MEDUSA_URL}" ]; then
+            echo "Error: MEDUSA_SERVER_URL is empty."
+            exit 1
+          fi
+          echo "VITE_MEDUSA_BACKEND_URL=${MEDUSA_URL}" > .env.production
+          # Use the key captured from seed output; fall back to the GitHub secret
+          PUBLISHABLE_KEY="${{ steps.seed.outputs.publishable_key }}"
+          if [ -z "$PUBLISHABLE_KEY" ]; then
+            PUBLISHABLE_KEY="${{ secrets.MEDUSA_PUBLISHABLE_KEY }}"
+          fi
+          echo "VITE_MEDUSA_PUBLISHABLE_KEY=${PUBLISHABLE_KEY}" >> .env.production
+          pnpm run build
+
+      # ── Deploy frontend ────────────────────────────────────────
+      - name: Deploy Frontend
+        run: azd deploy frontend --no-prompt
+        env:
+          POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          MEDUSA_COOKIE_SECRET: ${{ secrets.MEDUSA_COOKIE_SECRET }}
+          MEDUSA_JWT_SECRET: ${{ secrets.MEDUSA_JWT_SECRET }}
+          MEDUSA_ADMIN_EMAIL: ${{ secrets.MEDUSA_ADMIN_EMAIL }}
+          MEDUSA_ADMIN_PASSWORD: ${{ secrets.MEDUSA_ADMIN_PASSWORD }}
