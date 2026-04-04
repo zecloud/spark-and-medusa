@@ -9,16 +9,16 @@ export function useProducts() {
   const region = useRegion()
 
   return useQuery({
-    queryKey: ["products", region?.id],
+    queryKey: ["products", region.id],
     queryFn: async () => {
       const { products } = await sdk.store.product.list({
         limit: 20,
         fields: "id,title,handle,description,thumbnail,images,variants,variants.calculated_price,metadata",
-        region_id: region?.id,
+        region_id: region.id,
       })
       return products
     },
-    enabled: !!region,
+    enabled: !!region?.id,
     staleTime: 5 * 60 * 1000,
   })
 }
