@@ -330,6 +330,7 @@ In **https://github.com/zecloud/la-bonne-pioche/settings/secrets/actions**, add 
 | `POSTGRES_ADMIN_PASSWORD` | `<stored in your local azd env file — do not commit>` |
 | `MEDUSA_JWT_SECRET` | `$(openssl rand -hex 32)` |
 | `MEDUSA_COOKIE_SECRET` | `$(openssl rand -hex 32)` |
+| `MEDUSA_PUBLISHABLE_KEY` | `pk_$(openssl rand -hex 16)` — valeur fixe à générer une fois |
 
 ### Step 4 — Trigger Deployment
 
@@ -348,10 +349,13 @@ cd backend
 npm install
 MEDUSA_ADMIN_EMAIL=admin@labonnepioche.fr \
 MEDUSA_ADMIN_PASSWORD=<your-admin-password> \
+MEDUSA_PUBLISHABLE_KEY=<value-of-your-MEDUSA_PUBLISHABLE_KEY-secret> \
 npm run seed
 ```
 
-The seed script will print your `VITE_MEDUSA_PUBLISHABLE_KEY`. Set it as a GitHub Variable then re-run `azd deploy frontend` to update the SWA.
+If `MEDUSA_PUBLISHABLE_KEY` was set as a GitHub secret before the first deploy, the frontend bundle already contains the correct key and **no re-deploy is needed**. The seed will create the API key in Medusa using that same token.
+
+If the key was not set in advance, the seed will create it in Medusa, but it will not print the generated token. Retrieve the publishable key from the Medusa admin UI (`https://<medusa-server-url>/app`), update the GitHub secret `MEDUSA_PUBLISHABLE_KEY`, then re-run the workflow to rebuild the frontend.
 
 ### Step 6 — Configure Medusa Admin
 

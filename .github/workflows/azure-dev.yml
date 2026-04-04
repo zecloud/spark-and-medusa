@@ -114,6 +114,7 @@ jobs:
           # Container App (main.parameters.json uses ${MEDUSA_BACKEND_URL})
           azd env set MEDUSA_BACKEND_URL "${MEDUSA_URL}"
           echo "VITE_MEDUSA_BACKEND_URL=${MEDUSA_URL}" > .env.production
+          echo "VITE_MEDUSA_PUBLISHABLE_KEY=${{ secrets.MEDUSA_PUBLISHABLE_KEY }}" >> .env.production
           npm run build
 
       - name: Build & Push Docker image to ACR (with GHA cache)
