@@ -119,7 +119,7 @@ async function seed() {
       description: "Le kit idéal pour découvrir notre sélection. 3 bières artisanales soigneusement choisies accompagnées d'un tartinable artisanal.",
       status: "published",
       metadata: { items: ["3 bières artisanales", "1 tartinable artisanal"] },
-      variants: [{ title: "Kit Découverte", prices: [{ amount: 2990, currency_code: "eur" }], inventory_quantity: 50, manage_inventory: true }],
+      variants: [{ title: "Kit Découverte", prices: [{ amount: 2990, currency_code: "eur" }], manage_inventory: true }],
     },
     {
       title: "Kit Gourmand",
@@ -127,7 +127,7 @@ async function seed() {
       description: "Pour les amateurs de belles saveurs. 4 bières artisanales et 2 tartinables pour un apéro mémorable.",
       status: "published",
       metadata: { items: ["4 bières artisanales", "2 tartinables artisanaux", "1 planche apéro"] },
-      variants: [{ title: "Kit Gourmand", prices: [{ amount: 4490, currency_code: "eur" }], inventory_quantity: 30, manage_inventory: true }],
+      variants: [{ title: "Kit Gourmand", prices: [{ amount: 4490, currency_code: "eur" }], manage_inventory: true }],
     },
     {
       title: "Kit Festif",
@@ -135,7 +135,7 @@ async function seed() {
       description: "Le summum de la convivialité ! 6 bières d'exception, 3 tartinables et des chips artisanales pour partager.",
       status: "published",
       metadata: { items: ["6 bières artisanales premium", "3 tartinables artisanaux", "1 planche apéro", "Chips artisanales"] },
-      variants: [{ title: "Kit Festif", prices: [{ amount: 6490, currency_code: "eur" }], inventory_quantity: 20, manage_inventory: true }],
+      variants: [{ title: "Kit Festif", prices: [{ amount: 6490, currency_code: "eur" }], manage_inventory: true }],
     },
   ]
 
