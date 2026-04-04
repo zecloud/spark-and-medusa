@@ -188,6 +188,12 @@ resource containerAppsEnv 'Microsoft.App/managedEnvironments@2024-03-01' = {
 // ── Variables communes Medusa ────────────────────────────────────────────────
 var databaseUrl = 'postgresql://${uriComponent(postgresAdminUser)}:${uriComponent(postgresAdminPassword)}@${postgres.properties.fullyQualifiedDomainName}:5432/${postgresDbName}?sslmode=require'
 var redisUrl = 'rediss://:${redis.listKeys().primaryKey}@${redis.properties.hostName}:${redis.properties.sslPort}'
+// Include the server's own URL in ADMIN_CORS and AUTH_CORS so the admin dashboard
+// (served from the same origin) can authenticate. On first deploy medusaBackendUrl
+// is empty, so we fall back to storeCorsOrigin only. If storeCorsOrigin is the
+// wildcard '*', preserve it as-is instead of appending the backend URL, because
+// many CORS parsers do not treat '*,https://...' as a wildcard.
+var adminAndAuthCors = empty(medusaBackendUrl) || storeCorsOrigin == '*' ? storeCorsOrigin : '${storeCorsOrigin},${medusaBackendUrl}'
 
 // ── Medusa Server Container App ──────────────────────────────────────────────
 resource medusaServer 'Microsoft.App/containerApps@2024-03-01' = {
@@ -245,8 +251,8 @@ resource medusaServer 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'MEDUSA_ADMIN_EMAIL', secretRef: 'medusa-admin-email' }
             { name: 'MEDUSA_ADMIN_PASSWORD', secretRef: 'medusa-admin-password' }
             { name: 'STORE_CORS', value: storeCorsOrigin }
-            { name: 'ADMIN_CORS', value: storeCorsOrigin }
-            { name: 'AUTH_CORS', value: storeCorsOrigin }
+            { name: 'ADMIN_CORS', value: adminAndAuthCors }
+            { name: 'AUTH_CORS', value: adminAndAuthCors }
             { name: 'MEDUSA_BACKEND_URL', value: medusaBackendUrl }
           ]
         }

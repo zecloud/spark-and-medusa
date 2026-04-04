@@ -17,7 +17,6 @@ module.exports = defineConfig({
   },
   admin: {
     disable: process.env.DISABLE_MEDUSA_ADMIN === "true",
-    backendUrl:
-      process.env.MEDUSA_BACKEND_URL || `http://localhost:${process.env.PORT || "9000"}`,
+    backendUrl: process.env.MEDUSA_BACKEND_URL?.trim() || undefined,
   },
 })
