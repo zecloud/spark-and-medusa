@@ -16,6 +16,12 @@
     },
     "cookieSecret": {
       "value": "${MEDUSA_COOKIE_SECRET}"
+    },
+    "medusaAdminEmail": {
+      "value": "${MEDUSA_ADMIN_EMAIL}"
+    },
+    "medusaAdminPassword": {
+      "value": "${MEDUSA_ADMIN_PASSWORD}"
     }
   }
 }

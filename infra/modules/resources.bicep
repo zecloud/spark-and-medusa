@@ -14,6 +14,12 @@ param jwtSecret string
 @secure()
 param cookieSecret string
 
+@secure()
+param medusaAdminEmail string
+
+@secure()
+param medusaAdminPassword string
+
 @description('Allowed CORS origins for Medusa store/auth (use deployed SWA URL after first deploy)')
 param storeCorsOrigin string = '*'
 
@@ -207,6 +213,8 @@ resource medusaServer 'Microsoft.App/containerApps@2024-03-01' = {
         { name: 'redis-url', value: redisUrl }
         { name: 'jwt-secret', value: jwtSecret }
         { name: 'cookie-secret', value: cookieSecret }
+        { name: 'medusa-admin-email', value: medusaAdminEmail }
+        { name: 'medusa-admin-password', value: medusaAdminPassword }
       ]
     }
     template: {
@@ -228,6 +236,8 @@ resource medusaServer 'Microsoft.App/containerApps@2024-03-01' = {
             { name: 'REDIS_URL', secretRef: 'redis-url' }
             { name: 'JWT_SECRET', secretRef: 'jwt-secret' }
             { name: 'COOKIE_SECRET', secretRef: 'cookie-secret' }
+            { name: 'MEDUSA_ADMIN_EMAIL', secretRef: 'medusa-admin-email' }
+            { name: 'MEDUSA_ADMIN_PASSWORD', secretRef: 'medusa-admin-password' }
             { name: 'STORE_CORS', value: storeCorsOrigin }
             { name: 'ADMIN_CORS', value: storeCorsOrigin }
             { name: 'AUTH_CORS', value: storeCorsOrigin }

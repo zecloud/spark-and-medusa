@@ -21,6 +21,14 @@ param jwtSecret string
 @description('Secret cookie pour Medusa (générer avec: openssl rand -hex 32)')
 param cookieSecret string
 
+@secure()
+@description('Email de l\'administrateur Medusa initial')
+param medusaAdminEmail string
+
+@secure()
+@description('Mot de passe de l\'administrateur Medusa initial')
+param medusaAdminPassword string
+
 var resourceSuffix = take(uniqueString(subscription().id, environmentName, location), 6)
 var tags = { 'azd-env-name': environmentName }
 
@@ -41,6 +49,8 @@ module resources './modules/resources.bicep' = {
     postgresAdminPassword: postgresAdminPassword
     jwtSecret: jwtSecret
     cookieSecret: cookieSecret
+    medusaAdminEmail: medusaAdminEmail
+    medusaAdminPassword: medusaAdminPassword
   }
 }
 
