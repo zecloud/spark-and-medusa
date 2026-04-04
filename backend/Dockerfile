@@ -18,6 +18,9 @@ COPY . .
 
 # NODE_ENV=production is required for medusa build to generate .medusa/server
 ENV NODE_ENV=production
+# MEDUSA_BACKEND_URL is baked into the admin dashboard at build time
+ARG MEDUSA_BACKEND_URL
+ENV MEDUSA_BACKEND_URL=${MEDUSA_BACKEND_URL}
 RUN pnpm run build
 
 # Verify build output exists

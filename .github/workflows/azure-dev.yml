@@ -31,10 +31,8 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      - name: Install & Build frontend
-        run: |
-          npm install 
-          npm run build
+      - name: Install frontend dependencies
+        run: npm install
 
       # ── Docker Buildx (cache layers) ──────────────────────────
       - name: Set up Docker Buildx
@@ -105,9 +103,19 @@ jobs:
       # medusa-server et medusa-worker partagent le même Dockerfile.
       # On build manuellement ici avec le cache GHA pour éviter
       # qu'azd deploy le build deux fois.
+      - name: Build frontend with backend URL
+        run: |
+          MEDUSA_URL=$(azd env get-value MEDUSA_SERVER_URL)
+          # Persist the backend URL in the AZD env so azd deploy passes it to the
+          # Container App (main.parameters.json uses ${MEDUSA_BACKEND_URL})
+          azd env set MEDUSA_BACKEND_URL "${MEDUSA_URL}"
+          echo "VITE_MEDUSA_BACKEND_URL=${MEDUSA_URL}" > .env.production
+          npm run build
+
       - name: Build & Push Docker image to ACR (with GHA cache)
         run: |
           ACR=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT)
+          MEDUSA_URL=$(azd env get-value MEDUSA_SERVER_URL)
           IMAGE="${ACR}/backend:${{ github.sha }}"
 
           az acr login --name "${ACR%%.*}"
@@ -115,6 +123,7 @@ jobs:
           docker buildx build \
             --cache-from type=gha \
             --cache-to   type=gha,mode=max \
+            --build-arg MEDUSA_BACKEND_URL="${MEDUSA_URL}" \
             --push \
             --tag "$IMAGE" \
             --file backend/Dockerfile \
