@@ -139,8 +139,17 @@ jobs:
         run: pnpm add -g @azure/static-web-apps-cli
 
       # ── Deploy backend services ────────────────────────────────
-      - name: Deploy Backend Services
-        run: azd deploy medusa-server medusa-worker --no-prompt
+      - name: Deploy medusa-server
+        run: azd deploy medusa-server --no-prompt
+        env:
+          POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          MEDUSA_COOKIE_SECRET: ${{ secrets.MEDUSA_COOKIE_SECRET }}
+          MEDUSA_JWT_SECRET: ${{ secrets.MEDUSA_JWT_SECRET }}
+          MEDUSA_ADMIN_EMAIL: ${{ secrets.MEDUSA_ADMIN_EMAIL }}
+          MEDUSA_ADMIN_PASSWORD: ${{ secrets.MEDUSA_ADMIN_PASSWORD }}
+
+      - name: Deploy medusa-worker
+        run: azd deploy medusa-worker --no-prompt
         env:
           POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
           MEDUSA_COOKIE_SECRET: ${{ secrets.MEDUSA_COOKIE_SECRET }}
