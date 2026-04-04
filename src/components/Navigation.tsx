@@ -9,10 +9,13 @@ interface NavigationProps {
   cartCount: number
 }
 
-export function Navigation({ currentPage, onPageChange, cartCount }: NavigationProps) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+interface CartButtonProps {
+  cartCount: number
+  onPageChange: (page: string) => void
+}
 
-  const CartButton = (
+function CartButton({ cartCount, onPageChange }: CartButtonProps) {
+  return (
     <Button
       variant={cartCount > 0 ? 'default' : 'ghost'}
       size="sm"
@@ -30,6 +33,10 @@ export function Navigation({ currentPage, onPageChange, cartCount }: NavigationP
       )}
     </Button>
   )
+}
+
+export function Navigation({ currentPage, onPageChange, cartCount }: NavigationProps) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const navItems = [
     { id: 'home', label: 'Accueil', icon: null },
@@ -70,11 +77,11 @@ export function Navigation({ currentPage, onPageChange, cartCount }: NavigationP
                 )}
               </button>
             ))}
-            {CartButton}
+            <CartButton cartCount={cartCount} onPageChange={onPageChange} />
           </div>
 
           <div className="flex items-center gap-2 md:hidden">
-            {CartButton}
+            <CartButton cartCount={cartCount} onPageChange={onPageChange} />
             <Button
               variant="ghost"
               size="icon"
