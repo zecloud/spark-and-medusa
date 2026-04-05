@@ -209,11 +209,11 @@ async function seed() {
   // 6. Inventory levels — récupère les inventory items de chaque variant et crée les niveaux de stock
   console.log("📊 Création des niveaux d'inventaire...")
   for (const productId of productIds) {
-    const { product } = await apiFetch<{ product: any }>(
-      `${MEDUSA_URL}/admin/products/${productId}?fields=*,variants.*`,
+    const { variants } = await apiFetch<{ variants: any[] }>(
+      `${MEDUSA_URL}/admin/products/${productId}/variants`,
       { method: "GET", headers }
     )
-    for (const variant of product.variants ?? []) {
+    for (const variant of variants ?? []) {
       // Fetch inventory items for this variant via the inventory-items endpoint
       const invData = await apiFetch<{ inventory_items: any[] }>(
         `${MEDUSA_URL}/admin/inventory-items?variant_id=${encodeURIComponent(String(variant.id))}`,
@@ -229,7 +229,7 @@ async function seed() {
           { method: "GET", headers }
         )
         if (levelsData.inventory_levels?.length > 0) {
-          console.log(`♻️  Niveau d'inventaire existant pour ${product.title} – ${variant.title}`)
+          console.log(`♻️  Niveau d'inventaire existant pour ${productId} – ${variant.title}`)
           continue
         }
 
@@ -238,7 +238,7 @@ async function seed() {
           headers,
           body: JSON.stringify({ location_id: stock_location.id, stocked_quantity: 100 }),
         })
-        console.log(`✅ Niveau d'inventaire créé: ${product.title} – ${variant.title} → 100 unités`)
+        console.log(`✅ Niveau d'inventaire créé: ${productId} – ${variant.title} → 100 unités`)
       }
     }
   }
