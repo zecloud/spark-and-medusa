@@ -87,7 +87,7 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
         })
       }
 
-      // Étape 3 : Initialiser la collection de paiement (paiement à la livraison)
+      // Étape 3 : Initialiser la session de paiement (paiement à la livraison)
       const { cart: updatedCart } = await sdk.store.cart.retrieve(cart.id)
       await sdk.store.payment.initiatePaymentSession(updatedCart, {
         provider_id: "pp_system_default",
