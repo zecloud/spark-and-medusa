@@ -9,6 +9,32 @@ interface NavigationProps {
   cartCount: number
 }
 
+interface CartButtonProps {
+  cartCount: number
+  onPageChange: NavigationProps['onPageChange']
+}
+
+function CartButton({ cartCount, onPageChange }: CartButtonProps) {
+  return (
+    <Button
+      variant={cartCount > 0 ? 'default' : 'ghost'}
+      size="sm"
+      className="relative"
+      onClick={() => onPageChange('checkout')}
+    >
+      <ShoppingCart size={20} />
+      {cartCount > 0 && (
+        <Badge
+          variant="secondary"
+          className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs"
+        >
+          {cartCount}
+        </Badge>
+      )}
+    </Button>
+  )
+}
+
 export function Navigation({ currentPage, onPageChange, cartCount }: NavigationProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
@@ -51,16 +77,19 @@ export function Navigation({ currentPage, onPageChange, cartCount }: NavigationP
                 )}
               </button>
             ))}
+            <CartButton cartCount={cartCount} onPageChange={onPageChange} />
           </div>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-          >
-            {isMenuOpen ? <X size={24} /> : <List size={24} />}
-          </Button>
+          <div className="flex items-center gap-2 md:hidden">
+            <CartButton cartCount={cartCount} onPageChange={onPageChange} />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+            >
+              {isMenuOpen ? <X size={24} /> : <List size={24} />}
+            </Button>
+          </div>
         </div>
 
         {isMenuOpen && (

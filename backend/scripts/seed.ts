@@ -108,7 +108,43 @@ async function seed() {
     body: JSON.stringify({ add: [sales_channel.id] }),
   })
 
-  // 4. Kits pique-nique
+  // 4. Stock Location
+  console.log("🏭 Vérification/Création de la stock location...")
+  const stockLocationsData = await apiFetch<{ stock_locations: any[] }>(`${MEDUSA_URL}/admin/stock-locations?limit=50`, { method: "GET", headers })
+  let stock_location = stockLocationsData.stock_locations.find((sl: any) => sl.name === "La Bonne Pioche - Stock Principal")
+  if (stock_location) {
+    console.log(`♻️  Stock location existante réutilisée: ${stock_location.id}`)
+  } else {
+    const created = await apiFetch<{ stock_location: any }>(`${MEDUSA_URL}/admin/stock-locations`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ name: "La Bonne Pioche - Stock Principal" }),
+    })
+    stock_location = created.stock_location
+    console.log(`✅ Stock location créée: ${stock_location.id}`)
+  }
+
+  // Associer la stock location au sales channel de façon ré-exécutable
+  try {
+    await apiFetch(`${MEDUSA_URL}/admin/stock-locations/${stock_location.id}/sales-channels`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ add: [sales_channel.id] }),
+    })
+    console.log(`✅ Stock location associée au sales channel`)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    const isDuplicateAssociation =
+      /(→ 409:|→ 400:)/.test(message) &&
+      /(already|exists|linked|duplicate)/i.test(message)
+
+    if (!isDuplicateAssociation) {
+      throw error
+    }
+
+    console.log(`♻️  Stock location déjà associée au sales channel`)
+  }
+  // 5. Kits pique-nique
   const kits = [
     {
       title: "Kit Découverte",
@@ -141,6 +177,7 @@ async function seed() {
 
   console.log("📦 Création des kits pique-nique...")
   const existingProds = await apiFetch<{ products: any[] }>(`${MEDUSA_URL}/admin/products?limit=50`, { method: "GET", headers })
+  const productIds: string[] = []
 
   for (const kit of kits) {
     const existing = existingProds.products.find((p: any) => p.handle === kit.handle)
@@ -151,6 +188,7 @@ async function seed() {
         headers,
         body: JSON.stringify({ add: [existing.id] }),
       })
+      productIds.push(existing.id)
       continue
     }
     const { product } = await apiFetch<{ product: any }>(`${MEDUSA_URL}/admin/products`, {
@@ -165,6 +203,39 @@ async function seed() {
       headers,
       body: JSON.stringify({ add: [product.id] }),
     })
+    productIds.push(product.id)
+  }
+
+  // 6. Inventory levels — récupère les inventory items de chaque variant et crée les niveaux de stock
+  console.log("📊 Création des niveaux d'inventaire...")
+  for (const productId of productIds) {
+    const { product } = await apiFetch<{ product: any }>(
+      `${MEDUSA_URL}/admin/products/${productId}?fields=*,variants.*,variants.inventory_items.*`,
+      { method: "GET", headers }
+    )
+    for (const variant of product.variants ?? []) {
+      for (const invLink of variant.inventory_items ?? []) {
+        const inventoryItemId = invLink.inventory_item_id ?? invLink.id
+        if (!inventoryItemId) continue
+
+        // Vérifie si un niveau existe déjà pour cet emplacement
+        const levelsData = await apiFetch<{ inventory_levels: any[] }>(
+          `${MEDUSA_URL}/admin/inventory-items/${inventoryItemId}/location-levels?location_id=${stock_location.id}`,
+          { method: "GET", headers }
+        )
+        if (levelsData.inventory_levels?.length > 0) {
+          console.log(`♻️  Niveau d'inventaire existant pour ${product.title} – ${variant.title}`)
+          continue
+        }
+
+        await apiFetch(`${MEDUSA_URL}/admin/inventory-items/${inventoryItemId}/location-levels`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ location_id: stock_location.id, stocked_quantity: 100 }),
+        })
+        console.log(`✅ Niveau d'inventaire créé: ${product.title} – ${variant.title} → 100 unités`)
+      }
+    }
   }
 
   console.log("\n🎉 Seed terminé ! La Bonne Pioche est prête.")
