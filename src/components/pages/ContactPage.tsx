@@ -112,7 +112,7 @@ export function ContactPage({ onSubmit }: ContactPageProps) {
                   <div>
                     <p className="font-medium">Adresse</p>
                     <p className="text-sm text-muted-foreground">
-                      Lille, France<br />
+                      Montesson, France<br />
                       Livraison dans toute la métropole
                     </p>
                   </div>
