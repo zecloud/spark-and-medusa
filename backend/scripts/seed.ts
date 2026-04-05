@@ -216,7 +216,7 @@ async function seed() {
     for (const variant of product.variants ?? []) {
       // Fetch inventory items for this variant via the inventory-items endpoint
       const invData = await apiFetch<{ inventory_items: any[] }>(
-        `${MEDUSA_URL}/admin/inventory-items?variant_id=${variant.id}`,
+        `${MEDUSA_URL}/admin/inventory-items?variant_id=${encodeURIComponent(String(variant.id))}`,
         { method: "GET", headers }
       )
       for (const inventoryItem of invData.inventory_items ?? []) {
