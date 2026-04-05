@@ -206,21 +206,20 @@ async function seed() {
     productIds.push(product.id)
   }
 
-  // 6. Inventory levels — récupère les inventory items de chaque variant et crée les niveaux de stock
+  // 6. Inventory levels — récupère les inventory items via les liens variant→inventory et crée les niveaux de stock
   console.log("📊 Création des niveaux d'inventaire...")
   for (const productId of productIds) {
+    // fields=+inventory_items inclut les liens variant→inventory dans la réponse (Medusa v2)
+    const variantsUrl = new URL(`${MEDUSA_URL}/admin/products/${productId}/variants`)
+    variantsUrl.searchParams.set("fields", "+inventory_items")
     const { variants } = await apiFetch<{ variants: any[] }>(
-      `${MEDUSA_URL}/admin/products/${productId}/variants`,
+      variantsUrl.toString(),
       { method: "GET", headers }
     )
     for (const variant of variants ?? []) {
-      // Fetch inventory items for this variant via the inventory-items endpoint
-      const invData = await apiFetch<{ inventory_items: any[] }>(
-        `${MEDUSA_URL}/admin/inventory-items?variant_id=${encodeURIComponent(String(variant.id))}`,
-        { method: "GET", headers }
-      )
-      for (const inventoryItem of invData.inventory_items ?? []) {
-        const inventoryItemId = inventoryItem.id
+      // variant.inventory_items est un tableau de liens { inventory_item_id, ... }
+      for (const link of variant.inventory_items ?? []) {
+        const inventoryItemId: string = link.inventory_item_id
         if (!inventoryItemId) continue
 
         // Vérifie si un niveau existe déjà pour cet emplacement
@@ -229,7 +228,7 @@ async function seed() {
           { method: "GET", headers }
         )
         if (levelsData.inventory_levels?.length > 0) {
-          console.log(`♻️  Niveau d'inventaire existant pour ${productId} – ${variant.title}`)
+          console.log(`♻️  Niveau d'inventaire existant pour ${variant.title}`)
           continue
         }
 
@@ -238,7 +237,7 @@ async function seed() {
           headers,
           body: JSON.stringify({ location_id: stock_location.id, stocked_quantity: 100 }),
         })
-        console.log(`✅ Niveau d'inventaire créé: ${productId} – ${variant.title} → 100 unités`)
+        console.log(`✅ Niveau d'inventaire créé: ${variant.title} → 100 unités`)
       }
     }
   }
