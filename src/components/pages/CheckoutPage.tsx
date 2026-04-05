@@ -192,7 +192,7 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="city">Ville *</Label>
-                    <Input id="city" name="city" value={form.city} onChange={handleChange} placeholder="Lille" />
+                    <Input id="city" name="city" value={form.city} onChange={handleChange} placeholder="Montesson" />
                   </div>
                 </div>
               </CardContent>
@@ -260,7 +260,7 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
                 </Button>
 
                 <p className="text-xs text-muted-foreground text-center">
-                  Zone de livraison : Lille et environs
+                  Zone de livraison : Montesson et environs
                 </p>
               </CardContent>
             </Card>
