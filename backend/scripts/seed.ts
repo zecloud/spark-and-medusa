@@ -210,8 +210,10 @@ async function seed() {
   console.log("📊 Création des niveaux d'inventaire...")
   for (const productId of productIds) {
     // fields=+inventory_items inclut les liens variant→inventory dans la réponse (Medusa v2)
+    const variantsUrl = new URL(`${MEDUSA_URL}/admin/products/${productId}/variants`)
+    variantsUrl.searchParams.set("fields", "+inventory_items")
     const { variants } = await apiFetch<{ variants: any[] }>(
-      `${MEDUSA_URL}/admin/products/${productId}/variants?fields=%2Binventory_items`,
+      variantsUrl.toString(),
       { method: "GET", headers }
     )
     for (const variant of variants ?? []) {
