@@ -124,14 +124,26 @@ async function seed() {
     console.log(`✅ Stock location créée: ${stock_location.id}`)
   }
 
-  // Associer la stock location au sales channel (idempotent)
-  await apiFetch(`${MEDUSA_URL}/admin/stock-locations/${stock_location.id}/sales-channels`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ add: [sales_channel.id] }),
-  })
-  console.log(`✅ Stock location associée au sales channel`)
+  // Associer la stock location au sales channel de façon ré-exécutable
+  try {
+    await apiFetch(`${MEDUSA_URL}/admin/stock-locations/${stock_location.id}/sales-channels`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ add: [sales_channel.id] }),
+    })
+    console.log(`✅ Stock location associée au sales channel`)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    const isDuplicateAssociation =
+      /(→ 409:|→ 400:)/.test(message) &&
+      /(already|exists|linked|duplicate)/i.test(message)
 
+    if (!isDuplicateAssociation) {
+      throw error
+    }
+
+    console.log(`♻️  Stock location déjà associée au sales channel`)
+  }
   // 5. Kits pique-nique
   const kits = [
     {

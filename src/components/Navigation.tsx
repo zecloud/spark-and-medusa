@@ -11,7 +11,7 @@ interface NavigationProps {
 
 interface CartButtonProps {
   cartCount: number
-  onPageChange: (page: string) => void
+  onPageChange: NavigationProps['onPageChange']
 }
 
 function CartButton({ cartCount, onPageChange }: CartButtonProps) {
