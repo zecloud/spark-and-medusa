@@ -81,11 +81,14 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
       // Étape 2 : Récupérer les méthodes de livraison disponibles
       const { shipping_options } = await sdk.store.fulfillment.listCartOptions({ cart_id: cart.id })
 
-      if (shipping_options?.length > 0) {
-        await sdk.store.cart.addShippingMethod(cart.id, {
-          option_id: shipping_options[0].id,
-        })
+      if (!shipping_options?.length) {
+        toast.error("Livraison temporairement indisponible. Contactez Sylvain directement.")
+        return
       }
+
+      await sdk.store.cart.addShippingMethod(cart.id, {
+        option_id: shipping_options[0].id,
+      })
 
       // Étape 3 : Initialiser la collection de paiement (paiement à la livraison)
       const { cart: updatedCart } = await sdk.store.cart.retrieve(cart.id)
