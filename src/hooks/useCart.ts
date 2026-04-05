@@ -47,7 +47,7 @@ export function useCart() {
         const currentCart = cart ?? (await getOrCreateCart())
         if (!currentCart) throw new Error("Impossible de créer le panier")
 
-        const { cart: updatedCart } = await sdk.store.cart.lineItems.create(currentCart.id, {
+        const { cart: updatedCart } = await sdk.store.cart.createLineItem(currentCart.id, {
           variant_id: variantId,
           quantity,
         })
@@ -66,10 +66,10 @@ export function useCart() {
       setIsLoading(true)
       try {
         if (quantity <= 0) {
-          const { cart: updatedCart } = await sdk.store.cart.lineItems.delete(cart.id, lineItemId)
+          const { parent: updatedCart } = await sdk.store.cart.deleteLineItem(cart.id, lineItemId)
           setCart(updatedCart)
         } else {
-          const { cart: updatedCart } = await sdk.store.cart.lineItems.update(cart.id, lineItemId, { quantity })
+          const { cart: updatedCart } = await sdk.store.cart.updateLineItem(cart.id, lineItemId, { quantity })
           setCart(updatedCart)
         }
       } finally {
@@ -84,7 +84,7 @@ export function useCart() {
       if (!cart) return
       setIsLoading(true)
       try {
-        const { cart: updatedCart } = await sdk.store.cart.lineItems.delete(cart.id, lineItemId)
+        const { parent: updatedCart } = await sdk.store.cart.deleteLineItem(cart.id, lineItemId)
         setCart(updatedCart)
       } finally {
         setIsLoading(false)
