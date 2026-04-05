@@ -1,6 +1,6 @@
 # Planning Guide
 
-Un site web convivial pour "La Bonne Pioche" - service de livraison à vélo de bières artisanales et tartinables, proposant des kits pique-nique et événements communautaires à Lille.
+Un site web convivial pour "La Bonne Pioche" - service de livraison à vélo de bières artisanales et tartinables, proposant des kits pique-nique et événements communautaires à Montesson.
 
 **Experience Qualities**:
 1. **Chaleureux** - Une atmosphère accueillante qui reflète l'esprit artisanal et local du service de livraison à vélo
