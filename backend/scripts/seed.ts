@@ -210,12 +210,17 @@ async function seed() {
   console.log("📊 Création des niveaux d'inventaire...")
   for (const productId of productIds) {
     const { product } = await apiFetch<{ product: any }>(
-      `${MEDUSA_URL}/admin/products/${productId}?fields=*,variants.*,variants.inventory_items.*`,
+      `${MEDUSA_URL}/admin/products/${productId}?fields=*,variants.*`,
       { method: "GET", headers }
     )
     for (const variant of product.variants ?? []) {
-      for (const invLink of variant.inventory_items ?? []) {
-        const inventoryItemId = invLink.inventory_item_id ?? invLink.id
+      // Fetch inventory items for this variant via the inventory-items endpoint
+      const invData = await apiFetch<{ inventory_items: any[] }>(
+        `${MEDUSA_URL}/admin/inventory-items?variant_id=${variant.id}`,
+        { method: "GET", headers }
+      )
+      for (const inventoryItem of invData.inventory_items ?? []) {
+        const inventoryItemId = inventoryItem.id
         if (!inventoryItemId) continue
 
         // Vérifie si un niveau existe déjà pour cet emplacement
