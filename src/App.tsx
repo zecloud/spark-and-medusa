@@ -14,8 +14,20 @@ import type { Event, Testimonial, ContactFormData } from '@/lib/types'
 
 const queryClient = new QueryClient()
 
+const AGE_COOKIE = 'age_verified'
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 365 // 1 an
+
+function getCookie(name: string): string | null {
+  const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'))
+  return match ? decodeURIComponent(match[1]) : null
+}
+
+function setCookie(name: string, value: string) {
+  document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Lax`
+}
+
 function AppContent() {
-  const [isAgeVerified, setIsAgeVerified] = useKV<string>('age-verified', 'false')
+  const [isAgeVerified, setIsAgeVerified] = useState(() => getCookie(AGE_COOKIE) === 'true')
   const [currentPage, setCurrentPage] = useState('home')
   const [events] = useKV<Event[]>('events', [])
   const [testimonials, setTestimonials] = useKV<Testimonial[]>('testimonials', [])
@@ -40,8 +52,8 @@ function AppContent() {
     window.scrollTo(0, 0)
   }, [currentPage])
 
-  if (isAgeVerified !== 'true') {
-    return <AgeVerification onVerified={() => setIsAgeVerified('true')} />
+  if (!isAgeVerified) {
+    return <AgeVerification onVerified={() => { setCookie(AGE_COOKIE, 'true'); setIsAgeVerified(true) }} />
   }
 
   return (
