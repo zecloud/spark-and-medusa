@@ -28,7 +28,7 @@ export function formatPrice(amount: number | null | undefined): string {
   return new Intl.NumberFormat("fr-FR", {
     style: "currency",
     currency: "EUR",
-  }).format(amount / 100)
+  }).format(amount)
 }
 
 export function getProductPrice(product: MedusaProduct): number {

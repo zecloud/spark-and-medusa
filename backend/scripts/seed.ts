@@ -153,7 +153,7 @@ async function seed() {
       status: "published",
       metadata: { items: ["3 bières artisanales", "1 tartinable artisanal"] },
       options: [{ title: "Taille", values: ["Unique"] }],
-      variants: [{ title: "Kit Découverte", options: { Taille: "Unique" }, prices: [{ amount: 2990, currency_code: "eur" }], manage_inventory: true }],
+      variants: [{ title: "Kit Découverte", options: { Taille: "Unique" }, prices: [{ amount: 29.90, currency_code: "eur" }], manage_inventory: true }],
     },
     {
       title: "Kit Gourmand",
@@ -162,7 +162,7 @@ async function seed() {
       status: "published",
       metadata: { items: ["4 bières artisanales", "2 tartinables artisanaux", "1 planche apéro"] },
       options: [{ title: "Taille", values: ["Unique"] }],
-      variants: [{ title: "Kit Gourmand", options: { Taille: "Unique" }, prices: [{ amount: 4490, currency_code: "eur" }], manage_inventory: true }],
+      variants: [{ title: "Kit Gourmand", options: { Taille: "Unique" }, prices: [{ amount: 44.90, currency_code: "eur" }], manage_inventory: true }],
     },
     {
       title: "Kit Festif",
@@ -171,7 +171,7 @@ async function seed() {
       status: "published",
       metadata: { items: ["6 bières artisanales premium", "3 tartinables artisanaux", "1 planche apéro", "Chips artisanales"] },
       options: [{ title: "Taille", values: ["Unique"] }],
-      variants: [{ title: "Kit Festif", options: { Taille: "Unique" }, prices: [{ amount: 6490, currency_code: "eur" }], manage_inventory: true }],
+      variants: [{ title: "Kit Festif", options: { Taille: "Unique" }, prices: [{ amount: 64.90, currency_code: "eur" }], manage_inventory: true }],
     },
   ]
 
