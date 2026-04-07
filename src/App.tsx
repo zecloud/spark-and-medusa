@@ -18,12 +18,36 @@ const AGE_COOKIE = 'age_verified'
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365 // 1 an
 
 function getCookie(name: string): string | null {
-  const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'))
-  return match ? decodeURIComponent(match[1]) : null
+  const cookies = document.cookie.split(';')
+
+  for (const cookie of cookies) {
+    const trimmedCookie = cookie.trim()
+    const separatorIndex = trimmedCookie.indexOf('=')
+
+    if (separatorIndex === -1) {
+      continue
+    }
+
+    const cookieName = trimmedCookie.slice(0, separatorIndex)
+    if (cookieName !== name) {
+      continue
+    }
+
+    const cookieValue = trimmedCookie.slice(separatorIndex + 1)
+    return decodeURIComponent(cookieValue)
+  }
+
+  return null
 }
 
 function setCookie(name: string, value: string) {
-  document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Lax`
+  const attributes = [`max-age=${COOKIE_MAX_AGE}`, 'path=/', 'SameSite=Lax']
+
+  if (window.location.protocol === 'https:') {
+    attributes.push('Secure')
+  }
+
+  document.cookie = `${name}=${encodeURIComponent(value)}; ${attributes.join('; ')}`
 }
 
 function AppContent() {
