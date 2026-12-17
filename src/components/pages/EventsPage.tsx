@@ -72,7 +72,13 @@ export function EventsPage({ events, testimonials, onAddTestimonial }: EventsPag
         </div>
 
         <div className="grid gap-8">
-          {events.map((event) => {
+          {events.length === 0 ? (
+            <div className="rounded-lg border border-dashed py-16 text-center text-muted-foreground">
+              <Calendar size={48} weight="duotone" className="mx-auto mb-4 opacity-40" />
+              <p className="text-lg">Aucun événement à l’agenda pour le moment.</p>
+              <p className="mt-2 text-sm">Revenez bientôt pour découvrir nos prochaines rencontres.</p>
+            </div>
+          ) : events.map((event) => {
             const eventTestimonials = getEventTestimonials(event.id)
             const isPast = new Date(event.date) < new Date()
 

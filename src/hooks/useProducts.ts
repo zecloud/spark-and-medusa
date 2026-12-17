@@ -26,7 +26,7 @@ export function useProducts() {
   return {
     data: productsQuery.data,
     isLoading: regionQuery.isLoading || productsQuery.isLoading,
-    isError: medusaMisconfigured || regionQuery.isLoadingError || productsQuery.isLoadingError,
+    isError: medusaMisconfigured || regionQuery.isError || productsQuery.isError,
   }
 }
 
