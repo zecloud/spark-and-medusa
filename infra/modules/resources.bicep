@@ -332,7 +332,7 @@ resource medusaWorker 'Microsoft.App/containerApps@2024-03-01' = {
   }
 }
 
-// ── Static Web App (Frontend Spark) ─────────────────────────────────────────
+// ── Static Web App (Frontend Vite) ──────────────────────────────────────────
 // Note: SWA Free tier requires westeurope (francecentral not supported)
 resource staticWebApp 'Microsoft.Web/staticSites@2023-01-01' = {
   name: 'swa-${resourceSuffix}'

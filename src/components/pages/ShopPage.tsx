@@ -11,7 +11,7 @@ interface ShopPageProps {
 }
 
 export function ShopPage({ onNavigate }: ShopPageProps) {
-  const { data: products, isLoading: productsLoading } = useProducts()
+  const { data: products, isLoading: productsLoading, isError: productsError } = useProducts()
   const { cart, isLoading: cartLoading, itemCount, addItem, updateItem, getItemQuantity, getLineItem } = useCart()
 
   const handleAdd = async (variantId: string) => {
@@ -48,7 +48,11 @@ export function ShopPage({ onNavigate }: ShopPageProps) {
           </p>
         </div>
 
-        {productsLoading ? (
+        {productsError ? (
+          <p role="alert" className="text-center py-24 text-muted-foreground">
+            Le catalogue est temporairement indisponible. Réessayez dans un instant.
+          </p>
+        ) : productsLoading ? (
           <div className="flex justify-center items-center py-24">
             <Spinner size={48} className="animate-spin text-primary" />
           </div>
@@ -118,7 +122,7 @@ export function ShopPage({ onNavigate }: ShopPageProps) {
                       )}
                       <Button
                         size="icon"
-                        disabled={cartLoading || (variant.manage_inventory && (variant.inventory_quantity ?? 0) <= 0)}
+                        disabled={cartLoading || (variant.manage_inventory === true && (variant.inventory_quantity ?? 0) <= 0)}
                         onClick={() => handleAdd(variant.id)}
                       >
                         <Plus size={16} />

@@ -34,13 +34,19 @@ export function EventsPage({ events, testimonials, onAddTestimonial }: EventsPag
       return
     }
 
-    onAddTestimonial({
-      eventId: selectedEvent.id,
-      author: formData.author,
-      content: formData.content,
-    })
+    try {
+      onAddTestimonial({
+        eventId: selectedEvent.id,
+        author: formData.author,
+        content: formData.content,
+      })
+    } catch (error) {
+      console.error("Impossible d’enregistrer le témoignage :", error)
+      toast.error("Impossible d’enregistrer le témoignage sur cet appareil.")
+      return
+    }
 
-    toast.success('Merci pour votre témoignage!')
+    toast.success('Témoignage enregistré sur cet appareil.')
     setFormData({ author: '', content: '' })
     setShowTestimonialForm(false)
   }

@@ -1,22 +1,16 @@
 import { useQuery } from "@tanstack/react-query"
-import { sdk } from "@/lib/medusa"
-import type { HttpTypes } from "@medusajs/types"
+import { getMedusa, medusaEnabled } from "@/lib/medusa"
 
-export type MedusaRegion = HttpTypes.StoreRegion
-
-export function useRegions() {
+export function useRegion() {
   return useQuery({
     queryKey: ["regions"],
     queryFn: async () => {
-      const { regions } = await sdk.store.region.list()
+      const { regions } = await getMedusa().store.region.list()
+      if (!regions.length) throw new Error("Aucune région Medusa configurée.")
       return regions
     },
+    select: (regions) => regions.find((region) => region.currency_code === "eur") ?? regions[0],
+    enabled: medusaEnabled,
     staleTime: 10 * 60 * 1000,
   })
-}
-
-export function useRegion() {
-  const { data: regions } = useRegions()
-  // Prendre la région EUR/France en priorité
-  return regions?.find((r) => r.currency_code === "eur") ?? regions?.[0]
 }

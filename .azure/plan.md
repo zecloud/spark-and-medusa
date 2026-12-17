@@ -10,7 +10,7 @@ Generated: 2026-04-03
 
 **Goal:** Déployer "La Bonne Pioche" en deux services Azure :
 - **Medusa backend** (API e-commerce) → Azure Container Apps
-- **Frontend Spark** (Vite + React SPA) → Azure Static Web Apps
+- **Frontend Vite + React** (SPA) → Azure Static Web Apps
 
 **Path:** Add Components to Existing App (frontend existant + nouveau backend Medusa)
 
