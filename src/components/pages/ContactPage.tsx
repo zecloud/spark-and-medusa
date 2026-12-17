@@ -8,11 +8,9 @@ import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
 import type { ContactFormData } from '@/lib/types'
 
-interface ContactPageProps {
-  onSubmit: (data: ContactFormData) => void
-}
+const CONTACT_EMAIL = 'contact@labonnepioche.fr'
 
-export function ContactPage({ onSubmit }: ContactPageProps) {
+export function ContactPage() {
   const [formData, setFormData] = useState<ContactFormData>({
     name: '',
     email: '',
@@ -32,9 +30,9 @@ export function ContactPage({ onSubmit }: ContactPageProps) {
       return
     }
 
-    onSubmit(formData)
-    toast.success('Message envoyé! Sylvain vous répondra bientôt.')
-    setFormData({ name: '', email: '', message: '' })
+    const subject = encodeURIComponent('Contact La Bonne Pioche')
+    const body = encodeURIComponent(`${formData.message}\n\n${formData.name}\n${formData.email}`)
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`
   }
 
   return (
@@ -54,7 +52,7 @@ export function ContactPage({ onSubmit }: ContactPageProps) {
             <CardHeader>
               <CardTitle className="text-2xl">Envoyez-nous un message</CardTitle>
               <CardDescription>
-                Remplissez le formulaire ci-dessous et nous vous répondrons dans les plus brefs délais.
+                Préparez votre message, puis envoyez-le depuis votre messagerie.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -89,7 +87,7 @@ export function ContactPage({ onSubmit }: ContactPageProps) {
                   />
                 </div>
                 <Button type="submit" className="w-full">
-                  Envoyer le message
+                  Ouvrir ma messagerie
                 </Button>
               </form>
             </CardContent>
@@ -122,7 +120,7 @@ export function ContactPage({ onSubmit }: ContactPageProps) {
                   <div>
                     <p className="font-medium">Email</p>
                     <p className="text-sm text-muted-foreground">
-                      contact@labonnepioche.fr
+                      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
                     </p>
                   </div>
                 </div>

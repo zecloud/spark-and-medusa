@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { toast } from "sonner"
 import { useCart } from "@/hooks/useCart"
 import { formatPrice } from "@/hooks/useProducts"
-import { sdk } from "@/lib/medusa"
+import { getMedusa } from "@/lib/medusa"
 
 interface CheckoutPageProps {
   onNavigate: (page: string) => void
@@ -64,6 +64,7 @@ export function CheckoutPage({ onNavigate }: CheckoutPageProps) {
     setIsSubmitting(true)
 
     try {
+      const sdk = getMedusa()
       // Étape 1 : Mettre à jour l'adresse de livraison
       await sdk.store.cart.update(cart.id, {
         email: form.email,

@@ -1,5 +1,5 @@
 {
-    "name": "spark-template",
+    "name": "la-bonne-pioche",
     "private": true,
     "version": "0.0.0",
     "type": "module",
@@ -12,7 +12,6 @@
         "preview": "vite preview"
     },
     "dependencies": {
-        "@github/spark": ">=0.43.1 <1",
         "@medusajs/js-sdk": "^2.0.0",
         "@medusajs/types": "^2.0.0",
         "@heroicons/react": "^2.2.0",

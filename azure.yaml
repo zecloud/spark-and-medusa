@@ -21,7 +21,7 @@ services:
       path: ./Dockerfile
       context: .
 
-  # Frontend Spark → Azure Static Web Apps
+  # Frontend Vite → Azure Static Web Apps
   # SWA is deployed to westeurope (francecentral not supported for SWA Free tier)
   frontend:
     project: .

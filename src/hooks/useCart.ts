@@ -1,21 +1,22 @@
 import { useState, useEffect, useCallback } from "react"
-import { sdk } from "@/lib/medusa"
+import { getMedusa } from "@/lib/medusa"
 import { useRegion } from "@/hooks/useRegions"
 import type { HttpTypes } from "@medusajs/types"
 
 export type MedusaCart = HttpTypes.StoreCart
-export type MedusaLineItem = HttpTypes.StoreLineItem
+export type MedusaLineItem = HttpTypes.StoreCartLineItem
 
 const CART_ID_KEY = "medusa_cart_id"
 
 export function useCart() {
   const [cart, setCart] = useState<MedusaCart | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const region = useRegion()
+  const { data: region } = useRegion()
 
   const getOrCreateCart = useCallback(async (): Promise<MedusaCart | null> => {
     if (!region) return null
 
+    const sdk = getMedusa()
     const storedCartId = localStorage.getItem(CART_ID_KEY)
 
     if (storedCartId) {
@@ -36,7 +37,7 @@ export function useCart() {
 
   useEffect(() => {
     if (region) {
-      getOrCreateCart()
+      getOrCreateCart().catch((error) => console.error("Impossible de charger le panier :", error))
     }
   }, [region, getOrCreateCart])
 
@@ -47,7 +48,7 @@ export function useCart() {
         const currentCart = cart ?? (await getOrCreateCart())
         if (!currentCart) throw new Error("Impossible de créer le panier")
 
-        const { cart: updatedCart } = await sdk.store.cart.createLineItem(currentCart.id, {
+        const { cart: updatedCart } = await getMedusa().store.cart.createLineItem(currentCart.id, {
           variant_id: variantId,
           quantity,
         })
@@ -60,18 +61,14 @@ export function useCart() {
     [cart, getOrCreateCart]
   )
 
-  const updateItem = useCallback(
-    async (lineItemId: string, quantity: number) => {
+  const removeItem = useCallback(
+    async (lineItemId: string) => {
       if (!cart) return
       setIsLoading(true)
       try {
-        if (quantity <= 0) {
-          const { parent: updatedCart } = await sdk.store.cart.deleteLineItem(cart.id, lineItemId)
-          setCart(updatedCart)
-        } else {
-          const { cart: updatedCart } = await sdk.store.cart.updateLineItem(cart.id, lineItemId, { quantity })
-          setCart(updatedCart)
-        }
+        const sdk = getMedusa()
+        const { parent } = await sdk.store.cart.deleteLineItem(cart.id, lineItemId)
+        setCart(parent ?? (await sdk.store.cart.retrieve(cart.id)).cart)
       } finally {
         setIsLoading(false)
       }
@@ -79,18 +76,20 @@ export function useCart() {
     [cart]
   )
 
-  const removeItem = useCallback(
-    async (lineItemId: string) => {
+  const updateItem = useCallback(
+    async (lineItemId: string, quantity: number) => {
       if (!cart) return
+      if (quantity <= 0) return removeItem(lineItemId)
+
       setIsLoading(true)
       try {
-        const { parent: updatedCart } = await sdk.store.cart.deleteLineItem(cart.id, lineItemId)
+        const { cart: updatedCart } = await getMedusa().store.cart.updateLineItem(cart.id, lineItemId, { quantity })
         setCart(updatedCart)
       } finally {
         setIsLoading(false)
       }
     },
-    [cart]
+    [cart, removeItem]
   )
 
   const clearCart = useCallback(() => {
